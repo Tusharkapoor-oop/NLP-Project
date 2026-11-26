@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASELINE = ROOT / "artifacts" / "drift_baseline.json"
 DEFAULT_REPORT = ROOT / "artifacts" / "drift_report.json"
 DEFAULT_HISTORY = ROOT / "artifacts" / "drift_history.jsonl"
-DEFAULT_API = os.environ.get("NEWSCLASS_API", "http://127.0.0.1:8010").rstrip("/")
+DEFAULT_API = os.environ.get("NEWSCLASS_API", "http://127.0.0.1:8000").rstrip("/")
 
 
 def evaluate(

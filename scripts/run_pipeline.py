@@ -361,7 +361,7 @@ def main() -> int:
     )
     parser.add_argument("--serve", action="store_true", help="boot the API afterwards")
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--host", default="localhost")
     parser.add_argument("--report", default=str(ARTIFACTS / "pipeline_report.json"))
     args = parser.parse_args()
 
@@ -529,8 +529,7 @@ def main() -> int:
         [
             sys.executable,
             "-m",
-            "uvicorn",
-            "newsclass.app:app",
+            "newsclass.serve",
             "--host",
             args.host,
             "--port",

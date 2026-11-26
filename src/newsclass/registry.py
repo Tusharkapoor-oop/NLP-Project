@@ -37,6 +37,9 @@ class ModelRegistry:
         self.artifacts_dir = Path(artifacts_dir)
         self._instances: dict[str, TierModel] = {}
         self._lock = threading.Lock()
+        self._tier_locks: dict[str, threading.Lock] = {
+            tier: threading.Lock() for tier in ("bronze", "silver", "gold")
+        }
         self.metadata: dict[str, dict[str, Any]] = {}
         self.labels: list[str] = ["World", "Sports", "Business", "Sci/Tech"]
         self._load_metadata()
@@ -76,13 +79,22 @@ class ModelRegistry:
             if instance is not None:
                 return instance
 
+        # Acquire only the tier's own lock so slow tiers (gold) do not block
+        # fast tiers (bronze/silver) from loading concurrently.
+        with self._tier_locks[tier]:
+            with self._lock:
+                instance = self._instances.get(tier)
+                if instance is not None:
+                    return instance
+
             logger.info("loading tier=%s from %s", tier, self.artifacts_dir / tier)
             instance = load_tier(tier, self.artifacts_dir)
             if not instance.ready:
                 raise RegistryError(
                     f"tier '{tier}' has no artifacts in {self.artifacts_dir / tier}"
                 )
-            self._instances[tier] = instance
+            with self._lock:
+                self._instances[tier] = instance
             return instance
 
     def is_ready(self, tier: str) -> bool:

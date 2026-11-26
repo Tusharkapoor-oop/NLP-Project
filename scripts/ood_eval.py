@@ -7,6 +7,7 @@ there is no temporal or lexical overlap with the training corpus.
 
 from __future__ import annotations
 
+import argparse
 import html
 import json
 import math
@@ -21,7 +22,7 @@ from xml.etree import ElementTree as ET
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-API = os.environ.get("NEWSCLASS_API", "http://127.0.0.1:8010").rstrip("/")
+API = os.environ.get("NEWSCLASS_API", "http://127.0.0.1:8000").rstrip("/")
 FEEDS = {
     "World": "https://www.theguardian.com/world/rss",
     "Sports": "https://www.theguardian.com/sport/rss",
@@ -165,7 +166,26 @@ def report(name: str, rows: list[dict]) -> dict:
     }
 
 
-def main() -> None:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Evaluate bronze, silver, and gold tiers on Guardian RSS headlines."
+    )
+    parser.add_argument(
+        "--api",
+        default=None,
+        help=f"API base URL (default: NEWSCLASS_API env or {API})",
+    )
+    # Ignore unrelated sys.argv flags (such as pytest args during unit tests).
+    args, _ = parser.parse_known_args(argv)
+    return args
+
+
+def main(argv: list[str] | None = None) -> None:
+    global API
+    args = parse_args(argv)
+    if args.api:
+        API = args.api.rstrip("/")
+
     cache = Path(".pytest_runs/ood_docs.json")
     results = Path(".pytest_runs/fresh_ood_results.json")
     # A fresh clone has no scratch directory; without this the first run dies

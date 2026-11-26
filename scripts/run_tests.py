@@ -38,13 +38,10 @@ def main() -> int:
     )
     parser.parse_known_args()
 
-    # Pass anything after "--" straight through to pytest.
+    # Pass anything after "--" (or plain pytest flags/args) through to pytest.
     passthrough = sys.argv[1:]
     if "--" in passthrough:
         passthrough = passthrough[passthrough.index("--") + 1 :]
-    else:
-        # Also accept plain pytest flags like -k without the separator.
-        passthrough = [a for a in passthrough if a.startswith("-")]
 
     TMP_ROOT.mkdir(exist_ok=True)
 

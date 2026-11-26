@@ -18,6 +18,13 @@ class TestProbes:
         assert body["status"] == "ok"
         assert "version" in body
 
+    def test_health_alias_is_ok(self, client):
+        response = client.get("/health")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["status"] == "ok"
+        assert "version" in body
+
     def test_readyz_reports_ready(self, client):
         response = client.get("/readyz")
         assert response.status_code == 200
@@ -216,6 +223,58 @@ class TestExplanation:
 
     def test_explain_rejects_blank_text(self, client):
         assert client.post("/v1/explain", json={"text": "   "}).status_code == 422
+
+
+class TestReasoning:
+    """The 'why' must be derived from the verdict, never invented after it."""
+
+    def _explain(self, client, text: str) -> dict:
+        response = client.post("/v1/explain", json={"text": text})
+        assert response.status_code == 200
+        return response.json()
+
+    def test_reasoning_is_present_and_grounded(self, client):
+        body = self._explain(client, "apple launches a new laptop with a faster chip")
+        reasoning = body["reasoning"]
+        assert reasoning is not None
+        assert body["label"] in reasoning["summary"]
+        assert f"{body['confidence']:.1%}" in reasoning["summary"]
+        assert reasoning["confidence_band"] in {"high", "moderate", "low", "very low"}
+        assert reasoning["evidence_type"]
+        assert "arithmetic" in reasoning["caveat"]
+
+    def test_margin_matches_the_returned_probabilities(self, client):
+        body = self._explain(client, "the central bank raised interest rates on monday")
+        reasoning = body["reasoning"]
+        expected = body["scores"][0]["probability"] - body["scores"][1]["probability"]
+        assert reasoning["margin"] == pytest.approx(expected, abs=2e-4)
+        assert reasoning["alternative_label"] == body["scores"][1]["label"]
+
+    def test_counterfactual_rows_are_self_consistent(self, client):
+        body = self._explain(client, "stocks rise as the market gains on strong earnings")
+        rows = body["reasoning"]["perturbations"]
+        assert rows, "the linear tier must expose at least one re-score"
+        assert len(rows) <= 3
+        for row in rows:
+            assert row["token"]
+            assert row["confidence_after"] == pytest.approx(
+                row["confidence_before"] + row["delta"], abs=1e-3
+            )
+            assert 0.0 <= row["confidence_after"] <= 1.0
+
+    def test_driver_words_are_in_the_source_text(self, client):
+        text = "the striker scored twice in the cup final"
+        body = self._explain(client, text)
+        drivers = body["reasoning"]["drivers"]
+        assert drivers
+        normalised = {word for word in text.lower().split() if word.isalpha()}
+        assert all(word in normalised for word in drivers)
+
+    def test_low_confidence_warning_is_a_boolean_flag(self, client):
+        body = self._explain(client, "the a and of")
+        assert isinstance(body["reasoning"]["low_confidence_warning"], bool)
+        if body["reasoning"]["low_confidence_warning"]:
+            assert "routing hint" in body["reasoning"]["summary"]
 
 
 class TestFeedbackLoop:

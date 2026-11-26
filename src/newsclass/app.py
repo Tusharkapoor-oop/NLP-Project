@@ -2,7 +2,7 @@
 
 Endpoints
 ---------
-GET  /healthz              liveness  (process is up; no model dependency)
+GET  /health, /healthz     liveness  (process is up; no model dependency)
 GET  /readyz               readiness (default tier can serve)
 GET  /v1/tiers             metadata for every tier, incl. accuracy/cost
 GET  /v1/model             info about the tier that will serve by default
@@ -18,11 +18,12 @@ GET  /metrics              Prometheus exposition
 from __future__ import annotations
 
 import logging
+import threading
 import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import numpy as np
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
@@ -34,7 +35,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .config import Settings, get_settings
-from .explain import explain_bronze, explain_gold, explain_silver
+from .explain import build_reasoning, explain_bronze, explain_gold, explain_silver
 from .feedback import FeedbackStore
 from .logging_setup import configure_logging
 from .metrics import (
@@ -75,45 +76,29 @@ STATIC_DIR = Path(__file__).parent / "static"
 _prediction_counter = None
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Load configuration and models once, not per request."""
-    settings: Settings = get_settings()
-    configure_logging(settings.log_level)
-    logger.info(
-        "starting app=%s version=%s env=%s default_tier=%s",
-        settings.app_name,
-        __version__,
-        settings.environment,
+def _warm_registry(
+    registry: ModelRegistry,
+    settings: Settings,
+    stop_event: threading.Event,
+) -> None:
+    """Load configured startup tiers without blocking /health probes."""
+    tiers = (
         settings.default_tier,
+        *(t for t in settings.preload_tier_list if t != settings.default_tier),
     )
-
-    registry = ModelRegistry(settings.artifacts_dir, eager=(settings.default_tier,))
-    app.state.registry = registry
-    app.state.settings = settings
-    app.state.stats = PredictionStats()
-    app.state.feedback = FeedbackStore(settings.artifacts_dir / "feedback.jsonl")
-
-    # Warming a non-default tier here moves its one-off load cost from the first
-    # caller to boot. That matters: DistilBERT takes ~39 s to load on this CPU,
-    # so without preloading, the first request that asks for gold can exceed a
-    # typical 30 s client timeout. Each tier is warmed in a try/except so one
-    # missing artifact never prevents the others from loading.
-    for tier in settings.preload_tier_list:
-        if tier == settings.default_tier:
-            continue
+    for tier in tiers:
+        if stop_event.is_set():
+            return
         loaded_at = time.perf_counter()
         try:
             registry.get(tier)
         except RegistryError as exc:
-            logger.warning("preload of tier=%s failed: %s", tier, exc)
+            logger.warning("warm-up skipped for tier=%s: %s", tier, exc)
         else:
-            logger.info(
-                "preloaded tier=%s in %.1fs",
-                tier,
-                time.perf_counter() - loaded_at,
-            )
+            logger.info("warmed tier=%s in %.1fs", tier, time.perf_counter() - loaded_at)
 
+    if stop_event.is_set():
+        return
     try:
         warm_up()
     except Exception:  # pragma: no cover - resource availability only
@@ -128,8 +113,42 @@ async def lifespan(app: FastAPI):
             available or "none",
         )
 
-    yield
-    logger.info("shutting down")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Initialise app state immediately and warm heavy models in background."""
+    settings: Settings = get_settings()
+    configure_logging(settings.log_level)
+    logger.info(
+        "starting app=%s version=%s env=%s default_tier=%s",
+        settings.app_name,
+        __version__,
+        settings.environment,
+        settings.default_tier,
+    )
+
+    registry = ModelRegistry(settings.artifacts_dir, eager=())
+    app.state.registry = registry
+    app.state.settings = settings
+    app.state.stats = PredictionStats()
+    app.state.feedback = FeedbackStore(settings.artifacts_dir / "feedback.jsonl")
+
+    # Warm tiers on a worker thread so liveness (/health, /healthz) answers
+    # immediately while DistilBERT finishes loading on CPU.
+    stop_event = threading.Event()
+    warmup_thread = threading.Thread(
+        target=_warm_registry,
+        args=(registry, settings, stop_event),
+        name="newsclass-warmup",
+        daemon=True,
+    )
+    warmup_thread.start()
+    try:
+        yield
+    finally:
+        stop_event.set()
+        warmup_thread.join(timeout=5.0)
+        logger.info("shutting down")
 
 
 # ---------------------------------------------------------------------------
@@ -207,7 +226,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["x-request-id"] = request_id
         response.headers["x-response-time-ms"] = f"{elapsed_ms:.2f}"
         # Skip access logging for probes to keep logs readable.
-        if request.url.path not in ("/healthz", "/readyz", "/metrics"):
+        if request.url.path not in ("/health", "/healthz", "/readyz", "/metrics"):
             logger.info(
                 "request id=%s method=%s path=%s status=%s duration_ms=%.2f",
                 request_id,
@@ -246,6 +265,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     # -- probes ------------------------------------------------------------
+    @app.get("/health", response_model=HealthResponse, tags=["ops"])
     @app.get("/healthz", response_model=HealthResponse, tags=["ops"])
     def healthz(active: Annotated[Settings, Depends(current_settings)]) -> HealthResponse:
         """Liveness: returns 200 as long as the process is running."""
@@ -441,6 +461,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         active: Annotated[Settings, Depends(current_settings)],
         registry: Annotated[ModelRegistry, Depends(get_registry)],
         stats: Annotated[PredictionStats, Depends(get_stats)],
+        store: Annotated[FeedbackStore, Depends(get_feedback)],
     ) -> ExplanationResponse:
         """Predict, then attribute the verdict to the words that drove it.
 
@@ -511,11 +532,53 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             for t in explanation.get("tokens", [])
         ]
+        scores = [{"label": labels[int(i)], "probability": float(row[i])} for i in order]
+
+        # Cross-tier consensus is gathered only from tiers that are *already
+        # loaded*. Asking a cold gold tier here would add ~40 s to a request
+        # whose whole point is a fast explanation — the UI's Compare button is
+        # where an operator deliberately pays that cost.
+        all_tier_predictions: list[dict[str, Any]] = [
+            {"tier": tier, "label": label_name, "confidence": float(row[best])}
+        ]
+        for other in registry.loaded_tiers():
+            if other == tier:
+                continue
+            try:
+                other_model = registry.get(other)
+                other_row = other_model.predict_proba([payload.text])[0]
+                other_order = np.argsort(other_row)[::-1]
+                all_tier_predictions.append(
+                    {
+                        "tier": other,
+                        "label": labels[int(other_order[0])],
+                        "confidence": float(other_row[other_order[0]]),
+                    }
+                )
+            except Exception as exc:  # noqa: BLE001 — consensus is best-effort
+                logger.debug("consensus skipped for tier=%s: %s", other, exc)
+
+        try:
+            feedback_entries = store.entries(limit=200)
+        except Exception:  # noqa: BLE001 — history is a nicety, not a dependency
+            feedback_entries = []
+
+        reasoning = build_reasoning(
+            explanation=explanation,
+            scores=scores,
+            labels=labels,
+            label_index=best,
+            tier=tier,
+            pipeline=getattr(model, "_pipeline", None),
+            text=payload.text,
+            feedback_entries=feedback_entries,
+            all_tier_predictions=all_tier_predictions,
+        )
 
         return ExplanationResponse(
             label=label_name,
             confidence=float(row[best]),
-            scores=[ClassScore(label=labels[int(i)], probability=float(row[i])) for i in order],
+            scores=[ClassScore(**score) for score in scores],
             tier=Tier(tier),
             model_version=registry.metadata.get(tier, {}).get("model_version", __version__),
             latency_ms=round(latency_ms + explain_ms, 2),
@@ -524,6 +587,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "context", explanation.get("reason", "explanation unavailable")
             ),
             tokens=tokens,
+            reasoning=reasoning,
         )
 
     # -- feedback loop ------------------------------------------------------
