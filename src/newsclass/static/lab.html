@@ -3,28 +3,32 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#08090c" />
   <title>Model Lab · Wire Desk</title>
-  <meta name="description" content="Run the bronze, silver and gold news classifiers independently on the same copy and compare their labels, probabilities, latency and explanations." />
+  <meta name="description" content="Run Bronze, Silver, and Gold news classifiers independently on the same copy and compare predictions, probabilities, latency, and token evidence." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%2308090c'/%3E%3Crect x='8' y='8' width='84' height='84' rx='10' fill='none' stroke='%23e2c179' stroke-width='2.5'/%3E%3Ctext x='50' y='67' font-family='Georgia,serif' font-size='52' font-weight='700' fill='%23e2c179' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/static/assets/styles.css" />
   <link rel="stylesheet" href="/static/assets/lab.css" />
 </head>
 <body class="lab-page">
   <a class="skip-link" href="#bench">Skip to the model bench</a>
 
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
   <header class="nav" id="nav">
     <a class="brand" href="/" aria-label="Wire Desk home">
       <span class="brand-mark" aria-hidden="true">W</span>
-      <span class="brand-name">Wire&nbsp;Desk</span>
-      <span class="brand-tag mono">lab</span>
+      <span class="brand-name">Wire Desk</span>
+      <span class="brand-tag">Model Lab</span>
     </a>
 
     <nav class="nav-links" aria-label="Sections">
-      <a href="#bench">Bench</a>
-      <a href="#results">Results</a>
-      <a href="#notes">Notes</a>
+      <a href="#bench" data-magnetic>Bench</a>
+      <a href="#results" data-magnetic>Results</a>
+      <a href="#notes" data-magnetic>Methodology</a>
     </nav>
 
-    <a class="btn btn-ghost lab-back" href="/">← Back to the desk</a>
+    <a class="btn btn-ghost lab-back" href="/" data-magnetic>&larr; Workspace</a>
 
     <div class="nav-status" id="status-pill" title="Service readiness">
       <span class="lamp" id="lamp"></span>
@@ -35,42 +39,45 @@
   <main class="lab-main" id="top">
 
     <section class="lab-hero" aria-labelledby="lab-title">
-      <p class="section-index mono">Model Lab</p>
-      <h1 id="lab-title">Three desks. One paragraph.<br /><em>No hiding the disagreement.</em></h1>
+      <p class="section-index">Model Comparison Bench · 3 Tiers</p>
+      <h1 id="lab-title">Three models. One excerpt.<br /><em>Side-by-side verification.</em></h1>
       <p class="lab-lede">
-        This is the test bench. Each model is called independently on exactly the
-        same text, and every card reports its own label, full probability
-        distribution, server time and round-trip time. Nothing is averaged away,
-        and a fallback is named rather than disguised.
+        Each tier executes its own independent inference call on the exact same text.
+        Compare predicted labels, full class probability distributions, server compute
+        time vs round-trip latency, and token-level attributions without masking fallbacks.
       </p>
       <dl class="lab-facts">
-        <div><dt>Desks</dt><dd class="mono">03</dd></div>
-        <div><dt>Topics</dt><dd class="mono">04</dd></div>
-        <div><dt>Shared preprocessing</dt><dd class="mono">01</dd></div>
+        <div><dt>Tiers</dt><dd class="mono">Bronze · Silver · Gold</dd></div>
+        <div><dt>Classes</dt><dd class="mono">World · Sports · Business · Sci/Tech</dd></div>
+        <div><dt>Contract</dt><dd class="mono">POST /v1/predict</dd></div>
       </dl>
     </section>
 
     <section class="card lab-bench" id="bench" aria-labelledby="bench-title">
       <div class="card-head">
-        <h2 class="card-label" id="bench-title">Test copy</h2>
-        <span class="char-count mono" id="lab-count">0 / 20000</span>
+        <h2 class="card-label" id="bench-title">Test Copy</h2>
+        <span class="char-count mono" id="lab-count">0 / 20,000</span>
       </div>
 
       <label class="sr-only" for="lab-copy">News text to test every model with</label>
-      <textarea id="lab-copy" maxlength="20000" spellcheck="true"
-        placeholder="Paste a headline or lead paragraph. Every desk will classify this exact text.">Tesla recalled 50,000 cars over a software fault, its second recall this quarter, and said the fix would be delivered over the air.</textarea>
+      <textarea
+        id="lab-copy"
+        maxlength="20000"
+        spellcheck="true"
+        placeholder="Paste a news headline or lead paragraph. Every tier classifies this exact input independently."
+      >Tesla recalled 50,000 cars over a software fault, its second recall this quarter, and said the fix would be delivered over the air.</textarea>
 
       <div class="lab-samples" aria-label="Example stories">
-        <span class="mono dim lab-samples-label">Try</span>
+        <span class="lab-samples-label">Examples</span>
         <div class="samples" id="lab-samples"></div>
       </div>
 
       <div class="lab-controls">
         <button class="btn btn-primary" id="lab-run-all" type="button">
-          <span class="btn-label">Run all three desks</span>
+          <span class="btn-label">Run All Three Tiers</span>
         </button>
         <button class="btn btn-quiet" id="lab-clear" type="button">Clear</button>
-        <p class="hint mono"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run · gold may cold-start</p>
+        <p class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run benchmark</p>
       </div>
 
       <p class="lab-inline-error" id="lab-inline-error" role="alert" hidden></p>
@@ -79,71 +86,68 @@
     <section class="lab-summary" id="results" aria-labelledby="results-title" aria-live="polite">
       <h2 class="sr-only" id="results-title">Comparison summary</h2>
       <div class="lab-summary-item">
-        <span class="mono dim">Agreement</span>
+        <span>Consensus</span>
         <strong id="sum-agreement">—</strong>
       </div>
       <div class="lab-summary-item">
-        <span class="mono dim">Fastest desk</span>
+        <span>Fastest Model</span>
         <strong id="sum-fastest" class="mono">—</strong>
       </div>
       <div class="lab-summary-item">
-        <span class="mono dim">Confidence spread</span>
+        <span>Confidence Spread</span>
         <strong id="sum-spread" class="mono">—</strong>
       </div>
       <div class="lab-summary-item">
-        <span class="mono dim">Calls this page</span>
+        <span>Calls Made</span>
         <strong id="sum-calls" class="mono">0</strong>
       </div>
     </section>
 
     <section class="lab-results" aria-label="Model results">
       <div class="lab-grid" id="lab-grid" aria-busy="true">
-        <p class="lab-loading mono">loading desks…</p>
+        <p class="lab-loading mono">Loading tier catalogue…</p>
       </div>
     </section>
 
-    <section class="lab-notes" id="notes" aria-labelledby="notes-title">
-      <p class="section-index mono">Notes</p>
-      <h2 id="notes-title">What this page actually tests</h2>
+    <section class="lab-notes" id="notes" data-reveal="40" aria-labelledby="notes-title">
+      <p class="section-index">Methodology</p>
+      <h2 id="notes-title">How the benchmark executes</h2>
       <div class="lab-notes-grid">
         <div>
-          <h3>Independent calls</h3>
+          <h3>Independent Requests</h3>
           <p>
-            Each card is a separate <code>POST /v1/predict</code> with a tier
-            override. No result is copied from its neighbour, so the comparison
-            reflects three real inferences.
+            Each card dispatches an isolated <code>POST /v1/predict</code> with explicit
+            <code>tier</code> selection so results never bleed across models.
           </p>
         </div>
         <div>
-          <h3>Two latencies</h3>
+          <h3>Server vs Round-Trip</h3>
           <p>
-            “Server” is the model's own <code>predict_proba</code> time. “Round
-            trip” adds HTTP, JSON and the browser on this machine. Neither is a
-            benchmark, but the gap between them is real.
+            Server time reflects pure model inference; round-trip measures full HTTP,
+            JSON serialization, and browser overhead end to end.
           </p>
         </div>
         <div>
-          <h3>Honest fallback</h3>
+          <h3>Transparent Fallbacks</h3>
           <p>
-            If a tier is not installed, the API serves the best available desk.
-            The card names the desk that actually answered instead of pretending
-            the requested one did.
+            If a tier artifact is unavailable on disk, the badge displays the actual serving
+            tier returned by the API rather than misattributing it.
           </p>
         </div>
         <div>
-          <h3>Not an accuracy claim</h3>
+          <h3>Stratified Benchmarks</h3>
           <p>
-            A handful of paragraphs is a smoke test. Published accuracy comes
-            from the stratified held-out audit: gold 92.4%, silver 89.1%, bronze
-            89.9%, each with its own calibration error.
+            Single examples test runtime wiring; aggregate accuracy comes from the held-out
+            AG News release gate (<code>macro-F1 &ge; 0.85</code>).
           </p>
         </div>
       </div>
       <p class="lab-api mono dim">
-        API ·
+        Endpoints ·
         <a href="/docs" target="_blank" rel="noopener">/docs</a> ·
         <a href="/v1/tiers" target="_blank" rel="noopener">/v1/tiers</a> ·
-        <a href="/metrics" target="_blank" rel="noopener">/metrics</a>
+        <a href="/metrics" target="_blank" rel="noopener">/metrics</a> ·
+        <a href="/health" target="_blank" rel="noopener">/health</a>
       </p>
     </section>
 
@@ -151,20 +155,21 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <span>Wire Desk · Model Lab · <span class="mono" id="lab-version">v1.1.0</span></span>
-      <span class="dim">FastAPI · scikit-learn · PyTorch · transformers</span>
-      <span class="mono dim" id="lab-backend">metrics: —</span>
+      <span>Wire Desk · Model Lab · <span class="mono" id="lab-version">v2.2.0</span></span>
+      <span class="dim">FastAPI · scikit-learn · PyTorch · Transformers</span>
+      <span class="mono dim" id="lab-backend">api: —</span>
     </div>
   </footer>
 
   <noscript>
     <p class="lab-noscript">
-      The lab needs JavaScript. The API it calls still works without it:
+      The Model Lab requires JavaScript. The API works directly via
       <code>POST /v1/predict</code> with a <code>tier</code> field.
     </p>
   </noscript>
 
   <script src="/static/vendor/gsap.min.js"></script>
+  <script src="/static/assets/cinema.js" defer></script>
   <script type="module" src="/static/assets/lab.js"></script>
 </body>
 </html>

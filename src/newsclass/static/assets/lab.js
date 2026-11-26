@@ -225,11 +225,12 @@ function renderCards(tiers) {
   }
   if (window.gsap && !reduceMotion) {
     window.gsap.from($$(".lab-model", el.grid), {
-      y: 22,
+      y: 16,
       opacity: 0,
-      duration: 0.55,
-      stagger: 0.07,
+      duration: 0.45,
+      stagger: 0.06,
       ease: "power2.out",
+      clearProps: "transform,opacity",
     });
   }
 }
@@ -633,11 +634,12 @@ function wire() {
 function animateIn() {
   if (!window.gsap || reduceMotion) return;
   window.gsap.from([".lab-hero > *", ".lab-bench"], {
-    y: 26,
+    y: 16,
     opacity: 0,
-    duration: 0.8,
-    stagger: 0.07,
+    duration: 0.55,
+    stagger: 0.05,
     ease: "power3.out",
+    clearProps: "transform,opacity",
   });
 }
 

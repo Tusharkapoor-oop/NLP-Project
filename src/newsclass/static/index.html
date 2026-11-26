@@ -1,433 +1,392 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#070a09" />
-<title>Wire Desk — three models, one newsroom</title>
-<meta name="description" content="A production NLP service that classifies news into World, Sports, Business and Sci/Tech across three interchangeable model tiers — with explanations, feedback and live metrics." />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070a09'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='52' fill='%23f5f0e6' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="/static/assets/styles.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#08090c" />
+  <title>Wire Desk · NLP Classification Studio</title>
+  <meta name="description" content="Classify news articles across three NLP model tiers (TF-IDF, Word2Vec+BiLSTM, DistilBERT) with calibrated confidence and token attribution." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%2308090c'/%3E%3Crect x='8' y='8' width='84' height='84' rx='10' fill='none' stroke='%23e2c179' stroke-width='2.5'/%3E%3Ctext x='50' y='67' font-family='Georgia,serif' font-size='52' font-weight='700' fill='%23e2c179' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/assets/styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
 
-<a class="skip-link" href="#studio">Skip to the classifier</a>
-
-<!-- cinematic loading veil; removed by app.js as soon as the UI is ready -->
-<div class="preloader" id="preloader" aria-hidden="true">
-  <div class="preloader-mark">W<span>·</span>D</div>
-  <div class="preloader-meter"><span id="preloader-bar"></span></div>
-  <div class="preloader-count mono" id="preloader-count">00</div>
-</div>
-
-<div class="scene-wrap" aria-hidden="true">
-  <canvas id="scene-canvas"></canvas>
-  <div class="scene-vignette"></div>
-  <div class="scene-fallback"></div>
-</div>
-
-<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
-<div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
-<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
-
-<header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Wire Desk, back to top">
-    <span class="brand-mark" aria-hidden="true">W</span>
-    <span class="brand-name">Wire&nbsp;Desk</span>
-    <span class="brand-tag mono">v1.0</span>
-  </a>
-
-  <nav class="nav-links" aria-label="Sections">
-    <a href="#studio" data-magnetic>Studio</a>
-    <a href="#desks" data-magnetic>Desks</a>
-    <a href="#method" data-magnetic>Method</a>
-    <a href="#insights" data-magnetic>Signals</a>
-    <a href="/lab" data-magnetic>Model Lab</a>
-  </nav>
-
-  <div class="nav-status" id="status-pill" title="Service readiness">
-    <span class="lamp" id="lamp"></span>
-    <span id="status-text">connecting</span>
+  <div class="preloader" id="preloader" aria-hidden="true"></div>
+  <div class="scene-wrap" id="scene-wrap" aria-hidden="true">
+    <span class="cursor-dot" aria-hidden="true"></span>
+    <span class="cursor-ring" aria-hidden="true"></span>
   </div>
-</header>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
 
-<main id="top">
+  <header class="nav" id="nav">
+    <a class="brand" href="/" aria-label="Wire Desk home">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span class="brand-name">Wire Desk</span>
+      <span class="brand-tag">NLP Studio</span>
+    </a>
 
-  <!-- ===================================================== HERO -->
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-inner">
-      <p class="kicker reveal">
-        <span class="kicker-dot"></span>
-        Natural language processing · production service
-      </p>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#studio" data-magnetic>Classify</a>
+      <a href="#desks" data-magnetic>Models</a>
+      <a href="#insights" data-magnetic>Telemetry</a>
+      <a href="#method" data-magnetic>Pipeline</a>
+    </nav>
 
-      <h1 class="hero-title" id="hero-title">
-        Every headline<br />
-        <em>finds its desk.</em>
-      </h1>
+    <a class="btn btn-ghost btn-lab-link" href="/lab" data-magnetic>Model Lab &rarr;</a>
 
-      <p class="hero-problem reveal">
-        Too much news, too little time — this system classifies any article
-        instantly and tells you why.
-      </p>
-
-      <p class="hero-sub reveal">
-        A four-class news classifier shipped as a real service — not a notebook.
-        Three interchangeable model tiers, a release gate that refuses to ship a
-        weak model, per-token explanations, human corrections, and live traffic
-        signals behind one endpoint.
-      </p>
-
-      <div class="hero-actions reveal">
-        <a class="btn btn-primary" href="#studio" data-magnetic data-cursor="write">
-          Open the desk
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg>
-        </a>
-        <a class="btn btn-ghost" href="/lab" data-magnetic data-cursor="write">
-          Test all models
-        </a>
-        <a class="btn btn-ghost" href="/docs" target="_blank" rel="noopener" data-magnetic data-cursor="read">
-          Read the API
-        </a>
-      </div>
-
-      <dl class="hero-stats reveal">
-        <div><dt>Topics</dt><dd class="mono">04</dd></div>
-        <div><dt>Model tiers</dt><dd class="mono">03</dd></div>
-        <div><dt>Automated tests</dt><dd class="mono">103</dd></div>
-        <div><dt>Training rows</dt><dd class="mono">20k</dd></div>
-      </dl>
+    <div class="nav-status" id="status-text" title="API readiness">
+      <span class="led" id="sys-led"></span>
+      Connecting
     </div>
+  </header>
 
-    <div class="hero-scroll" aria-hidden="true">
-      <span class="mono">scroll</span>
-      <span class="hero-scroll-line"></span>
-    </div>
+  <main class="page-shell" id="workspace">
 
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track" id="ticker-track"></div>
-    </div>
-  </section>
-
-  <!-- ===================================================== STUDIO -->
-  <section class="section studio" id="studio" aria-labelledby="studio-title">
-    <header class="section-head">
-      <div>
-        <p class="section-index mono">01 / Studio</p>
-        <h2 id="studio-title">File copy. Get a section.</h2>
-      </div>
-      <p class="section-note">
-        This panel talks to the live API on this machine. Pick a tier, or let the
-        house default decide. Every number below is measured, not decorated.
-      </p>
-    </header>
-
-    <div class="studio-grid">
-
-      <!-- ---------- input ---------- -->
-      <div class="card pad-card reveal">
-        <div class="card-head">
-          <span class="card-label">Copy desk</span>
-          <span class="char-count mono" id="char-count">0 chars</span>
+    <section class="hero-header" aria-labelledby="hero-title">
+      <p class="section-index">AG News · 4-Class Topic Classifier</p>
+      <div class="hero-top">
+        <h1 class="hero-title" id="hero-title">Classify news copy across three model tiers.</h1>
+        <div class="status-inline">
+          <span class="mono dim">Default:</span>
+          <strong class="mono" id="sys-tier">—</strong>
+          <span class="dim">·</span>
+          <strong class="mono" id="sys-status">checking</strong>
         </div>
+      </div>
+      <p class="hero-subtitle">
+        Paste any headline or excerpt to route it through TF-IDF linear classification (Bronze),
+        Word2Vec + BiLSTM (Silver), or DistilBERT (Gold) with class probabilities, token
+        attribution, and counterfactual perturbation checks.
+      </p>
+      <div class="hero-meta-bar" aria-label="Service metadata">
+        <span class="meta-pill">Topics <strong>World · Sports · Business · Sci/Tech</strong></span>
+        <span class="meta-pill">Release Gate <strong>macro-F1 &ge; 0.85</strong></span>
+        <span class="meta-pill">Version <strong id="foot-version">v2.2.0</strong></span>
+        <span class="meta-pill" id="mission-clock">--:--:-- UTC</span>
+      </div>
+    </section>
 
-        <label class="sr-only" for="copy">News text to classify</label>
-        <textarea id="copy" spellcheck="true" maxlength="20000"
-          placeholder="Paste a headline or lead paragraph. The desk will assign it to World, Sports, Business or Sci/Tech.">Apple unveiled a new chip on Tuesday, claiming it is twice as fast as the previous generation while using less power — a pitch aimed squarely at laptop buyers.</textarea>
+    <section id="studio" aria-labelledby="studio-heading">
+      <div class="studio-grid">
 
-        <div class="samples" id="samples" aria-label="Example stories"></div>
+        <div class="card studio-card" id="studio-area" data-reveal="0">
+          <div class="card-head">
+            <h2 class="card-label" id="studio-heading">Source Copy</h2>
+            <span class="char-count mono" id="char-count">0 chars</span>
+          </div>
 
-        <div class="pad-controls">
-          <fieldset class="segmented" id="tier-group">
+          <fieldset class="tier-fieldset">
             <legend class="sr-only">Model tier</legend>
-            <input type="radio" name="tier" id="tier-default" value="" checked />
-            <label for="tier-default">House</label>
-            <input type="radio" name="tier" id="tier-bronze" value="bronze" />
-            <label for="tier-bronze" data-tier="bronze">Bronze</label>
-            <input type="radio" name="tier" id="tier-silver" value="silver" />
-            <label for="tier-silver" data-tier="silver">Silver</label>
-            <input type="radio" name="tier" id="tier-gold" value="gold" />
-            <label for="tier-gold" data-tier="gold">Gold</label>
+            <div class="tier-segmented" role="radiogroup" aria-label="Select model tier">
+              <label class="tier-btn">
+                <input type="radio" name="tier" id="tier-default" value="" checked />
+                <span class="tier-main">Auto</span>
+                <span class="tier-sub">Default</span>
+              </label>
+              <label class="tier-btn">
+                <input type="radio" name="tier" id="tier-bronze" value="bronze" />
+                <span class="tier-main">Bronze</span>
+                <span class="tier-sub">TF-IDF</span>
+              </label>
+              <label class="tier-btn">
+                <input type="radio" name="tier" id="tier-silver" value="silver" />
+                <span class="tier-main">Silver</span>
+                <span class="tier-sub">BiLSTM</span>
+              </label>
+              <label class="tier-btn">
+                <input type="radio" name="tier" id="tier-gold" value="gold" />
+                <span class="tier-main">Gold</span>
+                <span class="tier-sub">DistilBERT</span>
+              </label>
+            </div>
           </fieldset>
 
-          <div class="pad-actions">
-            <button class="btn btn-primary" id="btn-file" type="button">
-              <span class="btn-label">File story</span>
-            </button>
-            <button class="btn btn-ghost" id="btn-compare" type="button">Compare desks</button>
-            <button class="btn btn-quiet" id="btn-clear" type="button">Clear</button>
+          <div class="composer-box">
+            <label class="sr-only" for="copy">News text to classify</label>
+            <textarea
+              id="copy"
+              spellcheck="true"
+              maxlength="20000"
+              placeholder="Paste a news headline or lead paragraph (e.g., earnings report, match summary, chip launch, diplomacy)..."
+              aria-describedby="copy-hint"
+            >Apple unveiled a new chip, claiming twice the speed at half the power — a pitch aimed at business buyers.</textarea>
+            <p class="hint" id="copy-hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to classify and explain.</p>
+          </div>
+
+          <div class="samples-row">
+            <span class="samples-label">Examples</span>
+            <div id="samples" class="samples" aria-label="Example stories"></div>
+          </div>
+
+          <div class="studio-actions">
+            <button id="btn-file" class="btn btn-primary" type="button" title="Ctrl+Enter">Classify</button>
+            <button id="btn-compare" class="btn btn-ghost" type="button">Compare All Tiers</button>
+            <button id="btn-explain" class="btn btn-quiet" type="button">Inspect Evidence</button>
+            <button id="btn-clear" class="btn btn-quiet" type="button">Clear</button>
+            <span class="tt-meta" id="latency-hint">Ready</span>
           </div>
         </div>
 
-        <p class="hint mono"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to file · drag a tier chip to see cost trade-offs</p>
-      </div>
-
-      <!-- ---------- verdict ---------- -->
-      <div class="card verdict-card reveal" id="verdict-card" aria-live="polite">
-        <div class="card-head">
-          <span class="card-label">Assignment</span>
-          <span class="mono verdict-ref" id="verdict-ref">—</span>
-        </div>
-
-        <div class="verdict-empty" id="verdict-empty">
-          <div class="empty-orbit" aria-hidden="true"><span></span></div>
-          <p>Nothing filed yet.</p>
-          <p class="dim">Write some copy and the desk will assign a section.</p>
-        </div>
-
-        <div class="verdict-result" id="verdict-result" hidden>
-          <div class="stamp-row">
-            <span class="stamp" id="verdict-stamp">Filed under</span>
-            <span class="tier-chip" id="meta-tier">bronze</span>
+        <div class="card verdict-card" id="verdict-card" aria-live="polite" data-reveal="60">
+          <div class="verdict-empty" id="verdict-empty">
+            <p class="verdict-empty-title">Awaiting Classification</p>
+            <p class="hint">Choose an example or paste article copy and press Classify to inspect probabilities and token evidence.</p>
           </div>
 
-          <h3 class="verdict-label" id="verdict-label">Business</h3>
+          <div class="verdict-loading" id="verdict-loading" hidden>
+            <span class="verdict-kicker">Running Inference</span>
+            <div class="skeleton-line" style="width:60%;height:26px;"></div>
+            <div class="skeleton-line" style="width:100%;"></div>
+            <div class="skeleton-line" style="width:88%;"></div>
+            <div class="skeleton-line" style="width:74%;"></div>
+          </div>
 
-          <div class="verdict-metrics">
-            <div class="ring-wrap">
-              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-                <circle class="ring-bg" cx="60" cy="60" r="52" />
-                <circle class="ring-fg" id="confidence-ring" cx="60" cy="60" r="52" />
-              </svg>
-              <div class="ring-label">
-                <span class="mono" id="confidence-value">0%</span>
-                <small>confidence</small>
+          <div class="verdict-result" id="verdict-result" hidden>
+            <div class="verdict-header">
+              <div>
+                <span class="verdict-kicker">Predicted Topic</span>
+                <h2 class="verdict-section" id="verdict-label">Business</h2>
+              </div>
+              <div class="conf-ring" aria-label="Confidence gauge">
+                <svg viewBox="0 0 72 72">
+                  <circle class="r-bg" cx="36" cy="36" r="32" />
+                  <circle class="r-fg" id="confidence-ring" cx="36" cy="36" r="32" />
+                </svg>
+                <div class="r-val" id="confidence-value">0%</div>
               </div>
             </div>
 
-            <div class="mini-meta">
-              <div><span>Latency</span><b class="mono" id="meta-latency">—</b></div>
-              <div><span>Model</span><b class="mono" id="meta-version">—</b></div>
-              <div><span>Filed</span><b class="mono" id="meta-time">—</b></div>
+            <div class="verdict-meta-grid">
+              <div class="verdict-stat"><span>Served By</span><b id="meta-tier">—</b></div>
+              <div class="verdict-stat"><span>Latency</span><b id="meta-latency">—</b></div>
+              <div class="verdict-stat"><span>Model Ver</span><b id="meta-version">—</b></div>
+              <div class="verdict-stat"><span>Request Ref</span><b id="verdict-ref">—</b></div>
+            </div>
+
+            <div class="bars" id="bars" role="list" aria-label="Class probabilities"></div>
+
+            <div class="explain-block" id="explain-panel">
+              <div class="explain-head">
+                <span class="block-label" style="margin:0;">Token Attribution</span>
+                <p class="explain-method" id="explain-method">not computed</p>
+              </div>
+              <div class="token-grid" id="explain-tokens"></div>
+            </div>
+
+            <div class="reason-block" id="reasoning" hidden>
+              <div class="reason-head">
+                <span class="block-label" style="margin:0;">Grounded Reasoning</span>
+                <span class="band-pill" id="reason-band">—</span>
+              </div>
+              <p class="reason-summary" id="reason-summary"></p>
+              <div class="token-grid" id="reason-drivers"></div>
+              <div class="reason-list" id="reason-counter"></div>
+              <p class="reason-caveat" id="reason-caveat"></p>
+            </div>
+
+            <div class="feedback-block">
+              <span class="block-label">Human Correction</span>
+              <div class="feedback-row">
+                <label class="sr-only" for="feedback-label">Correct section</label>
+                <select id="feedback-label">
+                  <option value="">Select true topic…</option>
+                </select>
+                <button id="btn-feedback" class="btn btn-quiet" type="button">Record Correction</button>
+              </div>
             </div>
           </div>
 
-          <div class="bars" id="bars" role="list" aria-label="Class probabilities"></div>
-
-          <div class="explain" id="explain-panel">
+          <div class="compare-block" id="compare-panel" hidden>
             <div class="explain-head">
-              <span class="card-label">Why this label</span>
-              <button class="link-btn" id="btn-explain" type="button">Explain</button>
+              <span class="block-label" style="margin:0;">Multi-Tier Comparison</span>
+              <p class="explain-method" id="compare-note">—</p>
             </div>
-            <p class="explain-method mono" id="explain-method">not computed yet</p>
-            <div class="tokens" id="explain-tokens"></div>
-          </div>
-
-          <div class="feedback">
-            <span class="card-label">Disagree?</span>
-            <div class="feedback-row">
-              <label class="sr-only" for="feedback-label">Correct section</label>
-              <select id="feedback-label" aria-label="Correct section"></select>
-              <button class="btn btn-quiet" id="btn-feedback" type="button">Send correction</button>
-            </div>
-            <p class="hint mono">Corrections are stored as retraining data, not complaints.</p>
+            <div class="compare-grid" id="compare-grid"></div>
           </div>
         </div>
 
-        <div class="compare" id="compare-panel" hidden>
-          <div class="explain-head">
-            <span class="card-label">Same copy · three desks</span>
-            <button class="link-btn" id="btn-compare-close" type="button">Close</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="history-heading" data-reveal="40">
+      <div class="section-head">
+        <div>
+          <p class="section-index">Session Ledger</p>
+          <h2 class="section-title" id="history-heading">Recent Classifications</h2>
+        </div>
+        <span class="mono dim" id="bulletin-count" style="font-size:0.78rem;">0 filed</span>
+      </div>
+      <div class="table-wrap">
+        <table class="log-table" id="bulletin">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Tier</th>
+              <th>Topic</th>
+              <th>Confidence</th>
+              <th>Excerpt</th>
+            </tr>
+          </thead>
+          <tbody id="bulletin-body"></tbody>
+        </table>
+        <p class="hint" id="bulletin-empty" style="text-align:center;padding:1.2rem;">No classifications recorded in this browser session yet.</p>
+      </div>
+    </section>
+
+    <section id="desks" aria-labelledby="desks-heading" data-reveal="60">
+      <div class="section-head">
+        <div>
+          <p class="section-index">Model Catalogue</p>
+          <h2 class="section-title" id="desks-heading">Three Tiered Classifiers</h2>
+        </div>
+        <span class="mono dim" id="desks-caption" style="font-size:0.78rem;">Loading registry…</span>
+      </div>
+      <div class="agent-grid" id="desks-grid">
+        <article class="agent-card desk-card" data-tier="bronze" aria-busy="true">
+          <div class="agent-head"><span class="agent-name">Bronze</span><span class="agent-model">TF-IDF + Logistic Regression</span></div>
+          <div class="agent-status off">Synchronising</div>
+        </article>
+        <article class="agent-card desk-card" data-tier="silver" aria-busy="true">
+          <div class="agent-head"><span class="agent-name">Silver</span><span class="agent-model">Word2Vec + BiLSTM</span></div>
+          <div class="agent-status off">Synchronising</div>
+        </article>
+        <article class="agent-card desk-card" data-tier="gold" aria-busy="true">
+          <div class="agent-head"><span class="agent-name">Gold</span><span class="agent-model">DistilBERT Transformer</span></div>
+          <div class="agent-status off">Synchronising</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="insights" aria-labelledby="insights-heading" data-reveal="80">
+      <div class="section-head">
+        <div>
+          <p class="section-index">Runtime Metrics</p>
+          <h2 class="section-title" id="insights-heading">Live Traffic Insights</h2>
+        </div>
+        <span class="mono dim" id="ins-updated" style="font-size:0.78rem;">--:--:-- UTC</span>
+      </div>
+
+      <div class="insights-grid">
+        <div class="ins-kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">Window Volume</span>
+            <strong class="kpi-value" id="ins-events">0 events</strong>
+            <span class="kpi-sub">Fallbacks: <b id="ins-fallback">0</b></span>
           </div>
-          <div class="compare-grid" id="compare-grid"></div>
-          <p class="hint mono" id="compare-note"></p>
+          <div class="card kpi-card">
+            <span class="kpi-label">Median Latency (p50)</span>
+            <strong class="kpi-value" id="ins-p50">0 ms</strong>
+            <span class="kpi-sub">p95 tail: <b id="ins-p95">0 ms</b></span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Mean Confidence</span>
+            <strong class="kpi-value" id="ins-conf">0.0%</strong>
+            <span class="kpi-sub">Low (&lt;60%): <b id="ins-low">0%</b></span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Class Breakdown</span>
+            <strong class="kpi-value" style="font-size:1.05rem;line-height:1.5;">
+              W:<b id="mix-world">0</b> · S:<b id="mix-sports">0</b> · B:<b id="mix-business">0</b> · T:<b id="mix-scitech">0</b>
+            </strong>
+            <span class="kpi-sub">Confidence: <b id="ins-mean">0.0%</b></span>
+          </div>
         </div>
 
-        <div class="verdict-loading" id="verdict-loading" hidden>
-          <span class="spinner" aria-hidden="true"></span>
-          <span>Reading the copy…</span>
+        <div class="card ins-chart-card">
+          <span class="block-label" style="margin:0;">Topic Mix</span>
+          <div class="mix-body">
+            <svg id="mix-ring" viewBox="0 0 140 140" style="width:132px;height:132px;flex:none;" role="img" aria-label="Predicted label breakdown">
+              <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10" />
+              <g id="mix-segments"></g>
+            </svg>
+            <ul id="mix-legend"></ul>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-    <!-- ---------- bulletin ---------- -->
-    <div class="bulletin-wrap reveal">
-      <div class="bulletin-head">
-        <h3>Bulletin</h3>
-        <span class="mono dim" id="bulletin-count">0 filed</span>
-      </div>
-      <ol class="bulletin" id="bulletin"></ol>
-      <p class="bulletin-empty" id="bulletin-empty">Filed stories appear here, newest first.</p>
-    </div>
-  </section>
-
-  <!-- ===================================================== DESKS -->
-  <section class="section desks" id="desks" aria-labelledby="desks-title">
-    <header class="section-head">
-      <div>
-        <p class="section-index mono">02 / The desks</p>
-        <h2 id="desks-title">Quality is a budget decision.</h2>
-      </div>
-      <p class="section-note">
-        Three models, one contract. The cheap desk is a linear model; the expensive
-        one is a fine-tuned transformer. Comparing them on the same copy is the point.
-      </p>
-    </header>
-
-    <div class="desk-grid" id="desks-grid">
-      <div class="desk-skeleton"></div>
-      <div class="desk-skeleton"></div>
-      <div class="desk-skeleton"></div>
-    </div>
-
-    <p class="caption mono" id="desks-caption">reading the model registry…</p>
-  </section>
-
-  <!-- ===================================================== METHOD -->
-  <section class="section method" id="method" aria-labelledby="method-title">
-    <header class="section-head">
-      <div>
-        <p class="section-index mono">03 / Method</p>
-        <h2 id="method-title">A pipeline that refuses to lie.</h2>
-      </div>
-      <p class="section-note">
-        One command trains what is missing, loads every artifact through the real
-        registry, checks probability shape, merges the registry, and blocks serving
-        unless the macro-F1 gate passes.
-      </p>
-    </header>
-
-    <div class="method-board">
-      <div class="method-line" aria-hidden="true">
-        <span class="method-progress" id="method-progress"></span>
-      </div>
-
-      <ol class="method-steps" id="method-steps">
-        <li class="method-step">
-          <span class="step-num mono">01</span>
-          <h3>Dataset</h3>
-          <p>AG News from the Hugging Face Hub. One fixed split, one seed, no bundled scraped data.</p>
-          <span class="step-stat mono" data-count="20000" data-suffix=" rows">0 rows</span>
-        </li>
-        <li class="method-step">
-          <span class="step-num mono">02</span>
-          <h3>Train</h3>
-          <p>TF-IDF, Word2Vec + BiLSTM, and DistilBERT — the same preprocessing module at train and serve time.</p>
-          <span class="step-stat mono" data-count="3" data-suffix=" tiers">0 tiers</span>
-        </li>
-        <li class="method-step">
-          <span class="step-num mono">03</span>
-          <h3>Gate</h3>
-          <p>Every artifact is re-scored on held-out data. Below the macro-F1 threshold, the pipeline exits non-zero.</p>
-          <span class="step-stat mono" data-count="0.85" data-decimals="2" data-suffix=" gate">0 gate</span>
-        </li>
-        <li class="method-step">
-          <span class="step-num mono">04</span>
-          <h3>Serve</h3>
-          <p>FastAPI with readiness probes, fallback routing, Prometheus metrics and a request id on every response.</p>
-          <span class="step-stat mono" data-count="103" data-suffix=" tests">0 tests</span>
-        </li>
-      </ol>
-    </div>
-
-    <div class="terminal reveal" role="img" aria-label="Example pipeline output">
-      <div class="terminal-bar">
-        <span></span><span></span><span></span>
-        <em class="mono">python scripts/run_pipeline.py --serve</em>
-      </div>
-      <pre class="mono" id="terminal-text"></pre>
-    </div>
-  </section>
-
-  <!-- ===================================================== INSIGHTS -->
-  <section class="section insights" id="insights" aria-labelledby="insights-title">
-    <header class="section-head">
-      <div>
-        <p class="section-index mono">04 / Signals</p>
-        <h2 id="insights-title">What this process has seen.</h2>
-      </div>
-      <p class="section-note">
-        A bounded, in-process window of recent predictions — not a warehouse. The
-        durable record is Prometheus; the durable record of judgement is feedback.
-      </p>
-    </header>
-
-    <div class="insight-grid">
-      <div class="card insight-card reveal">
-        <div class="card-head"><span class="card-label">Label mix</span><span class="mono dim" id="ins-events">0 events</span></div>
-        <div class="mix">
-          <svg class="mix-ring" id="mix-ring" viewBox="0 0 140 140" role="img" aria-labelledby="mix-title">
-            <title id="mix-title">Share of predictions by topic</title>
-            <circle class="mix-bg" cx="70" cy="70" r="54" />
-            <g id="mix-segments"></g>
+        <div class="card ins-spark-card">
+          <span class="block-label" style="margin:0;">Recent Traffic Trend</span>
+          <svg id="sparkline" viewBox="0 0 600 120" preserveAspectRatio="none" style="width:100%;height:128px;" role="img" aria-label="Prediction volume trend">
+            <path fill="none" stroke="rgba(226,193,121,0.5)" stroke-width="2" />
           </svg>
-          <ul class="mix-legend" id="mix-legend"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" aria-labelledby="method-heading" data-reveal="100">
+      <div class="section-head">
+        <div>
+          <p class="section-index">Architecture</p>
+          <h2 class="section-title" id="method-heading">Training &amp; Verification Pipeline</h2>
+        </div>
+        <div class="samples">
+          <a class="link-btn mono" href="/docs" target="_blank" rel="noopener">/docs</a>
+          <a class="link-btn mono" href="/v1/tiers" target="_blank" rel="noopener">/v1/tiers</a>
+          <a class="link-btn mono" href="/metrics" target="_blank" rel="noopener">/metrics</a>
+          <a class="link-btn mono" href="/health" target="_blank" rel="noopener">/health</a>
         </div>
       </div>
 
-      <div class="card insight-card reveal">
-        <div class="card-head"><span class="card-label">Latency</span><span class="mono dim">milliseconds</span></div>
-        <div class="stat-row">
-          <div><span class="mono stat-value" id="ins-p50">—</span><small>p50</small></div>
-          <div><span class="mono stat-value" id="ins-p95">—</span><small>p95</small></div>
-          <div><span class="mono stat-value" id="ins-mean">—</span><small>mean</small></div>
-        </div>
-        <p class="caption mono">inference time only; excludes HTTP overhead</p>
+      <div class="method-grid">
+        <article class="card method-card">
+          <span class="method-step">01 · CORPUS</span>
+          <h3>Stratified Split</h3>
+          <p>20,000 canonical SetFit AG News samples split cleanly across train, validation, and held-out test partitions.</p>
+        </article>
+        <article class="card method-card">
+          <span class="method-step">02 · TIERS</span>
+          <h3>Speed vs Depth</h3>
+          <p>Sub-millisecond TF-IDF baseline (Bronze), learned embeddings BiLSTM (Silver), and fine-tuned DistilBERT (Gold).</p>
+        </article>
+        <article class="card method-card">
+          <span class="method-step">03 · RELEASE GATE</span>
+          <h3>macro-F1 &ge; 0.85</h3>
+          <p>Every artifact must pass stratified evaluation, probability sanity checks, and automatic graceful fallback verification.</p>
+        </article>
+        <article class="card method-card">
+          <span class="method-step">04 · EXPLAINABILITY</span>
+          <h3>Grounded Attribution</h3>
+          <p>Coefficient weights, leave-one-out erasure, or gradient saliency paired with counterfactual confidence perturbation tests.</p>
+        </article>
       </div>
+    </section>
 
-      <div class="card insight-card reveal">
-        <div class="card-head"><span class="card-label">Confidence</span><span class="mono dim">drift proxy</span></div>
-        <div class="stat-row">
-          <div><span class="mono stat-value" id="ins-conf">—</span><small>mean</small></div>
-          <div><span class="mono stat-value" id="ins-low">—</span><small>low &lt; 0.60</small></div>
-          <div><span class="mono stat-value" id="ins-fallback">—</span><small>fallbacks</small></div>
-        </div>
-        <p class="caption mono">falling confidence is the earliest drift signal</p>
-      </div>
+  </main>
 
-      <div class="card insight-card wide reveal">
-        <div class="card-head"><span class="card-label">Traffic shape</span><span class="mono dim" id="ins-updated">—</span></div>
-        <svg class="sparkline" id="sparkline" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Recent prediction volume by class"></svg>
-        <ul class="tier-usage" id="tier-usage"></ul>
-      </div>
+  <div class="led-ticker" id="ticker" aria-hidden="true">
+    <div class="ticker-track" id="ticker-track">
+      <span class="ticker-item">World</span>
+      <span class="ticker-item">Sports</span>
+      <span class="ticker-item">Business</span>
+      <span class="ticker-item">Sci/Tech</span>
+      <span class="ticker-item">Bronze · TF-IDF</span>
+      <span class="ticker-item">Silver · BiLSTM</span>
+      <span class="ticker-item">Gold · DistilBERT</span>
+      <span class="ticker-item">AG News · 4 Classes</span>
+      <span class="ticker-item">Calibrated Probabilities</span>
+      <span class="ticker-item">Token Attribution</span>
+      <span class="ticker-item">Graceful Fallback</span>
+      <span class="ticker-item">Prometheus Metrics</span>
     </div>
-  </section>
-
-  <!-- ===================================================== CLOSING -->
-  <section class="section closing" aria-labelledby="closing-title">
-    <p class="section-index mono">05 / Colophon</p>
-    <h2 id="closing-title">Measured, gated, explained —<br /><em>and honest about it.</em></h2>
-    <p class="closing-sub">
-      The service states its own limits: gold truncates at 64 tokens, run-to-run
-      variance is about half a point, and nothing here is authenticated. Being
-      explicit is cheaper than being caught out.
-    </p>
-    <div class="closing-actions">
-      <a class="btn btn-primary" href="/docs" target="_blank" rel="noopener" data-magnetic>API reference</a>
-      <a class="btn btn-ghost" href="/metrics" target="_blank" rel="noopener" data-magnetic>Prometheus metrics</a>
-      <a class="btn btn-ghost" href="/v1/tiers" target="_blank" rel="noopener" data-magnetic>Registry JSON</a>
-    </div>
-  </section>
-</main>
-
-<footer class="footer">
-  <div class="footer-inner">
-    <span>Wire Desk · <span id="foot-version" class="mono">v2.0.0</span></span>
-    <span class="dim">FastAPI · scikit-learn · PyTorch · transformers · Three.js · GSAP · Motion</span>
-    <span class="mono dim" id="foot-backend">metrics: —</span>
   </div>
-</footer>
 
-<!-- Classic scripts first so the globals exist before the module runs. Each is
-     optional: app.js feature-detects its globals and degrades to CSS/DOM. -->
-<script src="/static/vendor/gsap.min.js"></script>
-<script src="/static/vendor/ScrollTrigger.min.js"></script>
-<script src="/static/vendor/ScrollToPlugin.min.js"></script>
-<script src="/static/vendor/motion.min.js"></script>
-<script src="/static/vendor/three.min.js"></script>
-<script type="module" src="/static/assets/app.js"></script>
-<noscript>
-  <style>.preloader, .scene-wrap, .cursor-dot, .cursor-ring { display: none !important; }</style>
-</noscript>
-<script>
-  // If the ES module fails to load (old browser, blocked asset), never leave
-  // the visitor staring at the loading veil.
-  setTimeout(function () {
-    var veil = document.getElementById("preloader");
-    if (veil) veil.classList.add("is-done");
-  }, 5000);
-</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>Wire Desk · Enterprise News Topic Classifier</span>
+      <span class="dim">FastAPI · scikit-learn · PyTorch · Transformers</span>
+      <a class="link-btn" href="/lab">Open Model Lab &rarr;</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/vendor/gsap.min.js"></script>
+  <script src="/static/vendor/ScrollTrigger.min.js"></script>
+  <script src="/static/vendor/ScrollToPlugin.min.js"></script>
+  <script src="/static/vendor/motion.min.js"></script>
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/assets/cinema.js" defer></script>
+  <script type="module" src="/static/assets/app.js"></script>
 </body>
 </html>
