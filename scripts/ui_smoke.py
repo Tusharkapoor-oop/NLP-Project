@@ -177,6 +177,32 @@ def run(base_url: str, shots: Path | None) -> int:
             report.fail("no explanation tokens rendered")
         if "unavailable" in method.lower():
             report.fail(f"explanation unavailable: {method}")
+        page.wait_for_selector("#reasoning:not([hidden])", timeout=30_000)
+        # Reveal cards can be visibility:hidden until scrolled into view;
+        # text_content() reads the DOM regardless of that presentational state.
+        summary = page.locator("#reason-summary").text_content() or ""
+        band = page.locator("#reason-band").text_content() or ""
+        drivers = page.locator(".reason-driver").count()
+        print(f"reasoning : {band} · {drivers} evidence chips · {summary[:80]}…")
+        if (
+            label.split("/")[0].lower() not in summary.lower()
+            and label.lower() not in summary.lower()
+        ):
+            report.fail(f"reasoning does not name the predicted label: {summary}")
+        if drivers < 1:
+            report.fail("reasoning rendered no evidence chips")
+        if not page.locator(".reason-cf").count():
+            report.fail("no counterfactual re-scores were displayed for the linear tier")
+        driver_word = (page.locator(".reason-driver").first.text_content() or "").strip()
+        if driver_word:
+            pill = page.locator(f'.token-pill[data-token="{driver_word}"]').first
+            if pill.count():
+                pill.click()
+                page.wait_for_timeout(120)
+                if not page.locator(".is-spotlit").count():
+                    report.fail(
+                        f"selecting token {driver_word!r} did not trace it into the reasoning"
+                    )
         try:
             page.wait_for_function(
                 "() => !document.querySelector('#toast')?.classList.contains('is-visible')",
@@ -185,6 +211,9 @@ def run(base_url: str, shots: Path | None) -> int:
         except Exception:  # a lingering toast must not fail the run
             pass
         shot("studio-explain")
+        page.locator("#reasoning").scroll_into_view_if_needed()
+        page.wait_for_timeout(500)
+        shot("reasoning")
 
         # --- feedback -------------------------------------------------------
         page.select_option("#feedback-label", label="Sports")
@@ -207,7 +236,7 @@ def run(base_url: str, shots: Path | None) -> int:
         page.wait_for_selector(".compare-row", timeout=30_000)
         page.wait_for_function(
             "() => { const rows = [...document.querySelectorAll('.compare-row')];"
-            " return rows.length >= 1 && rows.every(r => !/running/.test(r.textContent)); }",
+            " return rows.length >= 1 && rows.every(r => !/running/i.test(r.textContent)); }",
             timeout=180_000,
         )
         rows = page.locator(".compare-row").all_inner_texts()
@@ -229,16 +258,22 @@ def run(base_url: str, shots: Path | None) -> int:
         shot("studio-compare")
 
         # --- signals --------------------------------------------------------
+        # Reveal cards are visibility:hidden until scrolled into view. Scroll
+        # first — otherwise inner_text() returns '' for a perfectly healthy
+        # panel and the test would report a false failure.
+        page.locator("#insights").scroll_into_view_if_needed()
         page.wait_for_timeout(1200)
-        events = page.locator("#ins-events").inner_text()
-        p50 = page.locator("#ins-p50").inner_text()
+        events = page.locator("#ins-events").text_content() or ""
+        p50 = page.locator("#ins-p50").text_content() or ""
         legend = page.locator("#mix-legend li").count()
-        updated = page.locator("#ins-updated").inner_text()
+        updated = page.locator("#ins-updated").text_content() or ""
         print(f"signals   : {events}, p50={p50}, labels={legend}, at={updated}")
-        if events.startswith("0"):
-            report.fail("insights did not update after a prediction")
-        if "unavailable" in updated.lower():
-            report.fail("insights panel could not reach the API")
+        if not events.strip() or events.startswith("0"):
+            report.fail(f"insights did not update after a prediction: {events!r}")
+        if not p50.strip() or p50.strip() == "—":
+            report.fail("latency card did not receive data")
+        if "unavailable" in updated.lower() or not updated.strip():
+            report.fail(f"insights panel could not reach the API: {updated!r}")
         if legend < 1:
             report.fail("label-mix legend is empty despite traffic")
 
@@ -321,6 +356,18 @@ def run(base_url: str, shots: Path | None) -> int:
         mobile = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1)
         mobile.goto(base_url, wait_until="networkidle", timeout=60_000)
         mobile.wait_for_timeout(2000)
+        # WCAG 2.2 SC 1.4.10: content must reflow without two-dimensional
+        # scrolling at 320px (the equivalent of 400% zoom on a 1280px screen).
+        narrow = mobile.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+        print(f"desk mobile: overflow={narrow}px")
+        if narrow > 1:
+            report.fail(f"the desk overflows a 390px viewport by {narrow}px")
+        mobile.set_viewport_size({"width": 320, "height": 800})
+        mobile.wait_for_timeout(500)
+        zoomed = mobile.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+        print(f"desk at 320px: overflow={zoomed}px")
+        if zoomed > 1:
+            report.fail(f"the desk does not reflow at 320px: {zoomed}px overflow")
         if shots is not None:
             mobile.screenshot(path=str(shots / "mobile.png"))
         mobile.close()

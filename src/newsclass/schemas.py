@@ -119,10 +119,89 @@ class TokenContribution(BaseModel):
     importance: float | None = None
 
 
+class Perturbation(BaseModel):
+    """What happened when one high-weight word was removed from the input."""
+
+    token: str
+    confidence_before: float
+    confidence_after: float
+    delta: float
+
+
+class EvidenceHeatmapEntry(BaseModel):
+    """One token's position and weight in the evidence heat map."""
+
+    token: str
+    weight: float
+    position: int
+    direction: str  # "for" | "against" | "neutral"
+
+
+class ConfidenceRisk(BaseModel):
+    """Uncertainty band around the point confidence estimate."""
+
+    band: str
+    lower_bound: float
+    upper_bound: float
+    risk_factors: list[str] = Field(default_factory=list)
+    recommendation: str
+
+
+class CrossTierConsensus(BaseModel):
+    """How every available tier classified the same text."""
+
+    available: bool
+    agreements: int
+    total: int
+    per_tier: list[dict[str, Any]] = Field(default_factory=list)
+    verdict: str
+
+
+class HistoricalContextEntry(BaseModel):
+    """A past correction that resembles the current input."""
+
+    corrected_label: str
+    predicted_label: str
+    predicted_confidence: float
+    similarity: float
+    recorded_at: str
+
+
+class HistoricalContext(BaseModel):
+    """Similar past cases from the feedback log."""
+
+    available: bool
+    matches: list[HistoricalContextEntry] = Field(default_factory=list)
+    note: str
+
+
+class Reasoning(BaseModel):
+    """A faithful, evidence-grounded account of why this label was chosen."""
+
+    summary: str
+    drivers: list[str] = Field(default_factory=list)
+    counter_drivers: list[str] = Field(default_factory=list)
+    alternative_label: str | None = None
+    alternative_confidence: float = 0.0
+    margin: float = 0.0
+    confidence_band: str
+    low_confidence_warning: bool = False
+    perturbations: list[Perturbation] = Field(default_factory=list)
+    evidence_type: str
+    caveat: str
+    # Enhanced v3 features
+    full_rationale: str = ""
+    evidence_heatmap: list[EvidenceHeatmapEntry] = Field(default_factory=list)
+    confidence_risk: ConfidenceRisk | None = None
+    cross_tier_consensus: CrossTierConsensus | None = None
+    historical_context: HistoricalContext | None = None
+
+
 class ExplanationResponse(PredictionResponse):
     explanation_method: str
     explanation_context: str
     tokens: list[TokenContribution]
+    reasoning: Reasoning | None = None
 
 
 # ---------------------------------------------------------------------------

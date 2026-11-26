@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "newsclass"
-version = "2.0.0"
+version = "2.1.0"
 description = "Enterprise news topic classification with bronze/silver/gold model tiers"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -67,6 +67,9 @@ newsclass = ["static/**/*", "static/*"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+# Notebooks carry their own cell formatting and the audit scripts in
+# .tmp-playwright are throwaway browser scratch, so neither is linted.
+extend-exclude = [".tmp-playwright", "*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

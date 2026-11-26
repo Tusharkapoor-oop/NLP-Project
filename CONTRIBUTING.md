@@ -14,6 +14,7 @@ silver tier's accuracy depends on lemmatization):
 
 ```python
 import nltk
+
 for pkg in ["stopwords", "punkt_tab", "wordnet", "omw-1.4"]:
     nltk.download(pkg)
 ```

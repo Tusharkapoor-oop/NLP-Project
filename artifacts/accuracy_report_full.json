@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-15T17:50:41+00:00",
+  "generated_at": "2026-11-17T08:10:18+00:00",
   "documents": 2000,
   "sample": 0,
   "gate": {
@@ -11,35 +11,35 @@
     {
       "tier": "gold",
       "documents": 2000,
-      "accuracy": 0.915,
-      "macro_f1": 0.9142,
-      "mean_confidence": 0.939,
-      "expected_calibration_error": 0.0264,
-      "low_confidence_share": 0.029,
-      "ms_per_100_docs": 15164.54,
+      "accuracy": 0.903,
+      "macro_f1": 0.9023,
+      "mean_confidence": 0.9495,
+      "expected_calibration_error": 0.0468,
+      "low_confidence_share": 0.0195,
+      "ms_per_100_docs": 9137.31,
       "per_class": {
         "World": {
-          "precision": 0.9412,
-          "recall": 0.8872,
-          "f1": 0.9134,
+          "precision": 0.922,
+          "recall": 0.8815,
+          "f1": 0.9013,
           "support": 523
         },
         "Sports": {
-          "precision": 0.948,
-          "recall": 0.988,
-          "f1": 0.9676,
+          "precision": 0.9476,
+          "recall": 0.9799,
+          "f1": 0.9635,
           "support": 498
         },
         "Business": {
-          "precision": 0.879,
-          "recall": 0.8715,
-          "f1": 0.8753,
+          "precision": 0.8458,
+          "recall": 0.8694,
+          "f1": 0.8574,
           "support": 467
         },
         "Sci/Tech": {
-          "precision": 0.8895,
-          "recall": 0.9121,
-          "f1": 0.9007,
+          "precision": 0.8931,
+          "recall": 0.8809,
+          "f1": 0.8869,
           "support": 512
         }
       },
@@ -52,28 +52,28 @@
         ],
         "rows_are_truth": [
           [
-            464,
+            461,
             21,
-            18,
-            20
+            30,
+            11
           ],
           [
-            4,
-            492,
-            2,
-            0
+            8,
+            488,
+            1,
+            1
           ],
           [
-            18,
-            4,
-            407,
-            38
+            16,
+            3,
+            406,
+            42
           ],
           [
-            7,
-            2,
-            36,
-            467
+            15,
+            3,
+            43,
+            451
           ]
         ]
       }
@@ -81,12 +81,12 @@
     {
       "tier": "silver",
       "documents": 2000,
-      "accuracy": 0.8915,
-      "macro_f1": 0.8911,
+      "accuracy": 0.889,
+      "macro_f1": 0.8885,
       "mean_confidence": 0.9352,
-      "expected_calibration_error": 0.0438,
+      "expected_calibration_error": 0.0463,
       "low_confidence_share": 0.035,
-      "ms_per_100_docs": 631.47,
+      "ms_per_100_docs": 594.24,
       "per_class": {
         "World": {
           "precision": 0.8878,
@@ -101,15 +101,15 @@
           "support": 498
         },
         "Business": {
-          "precision": 0.8562,
+          "precision": 0.8455,
           "recall": 0.8672,
-          "f1": 0.8617,
+          "f1": 0.8562,
           "support": 467
         },
         "Sci/Tech": {
-          "precision": 0.888,
-          "recall": 0.8672,
-          "f1": 0.8775,
+          "precision": 0.8887,
+          "recall": 0.8574,
+          "f1": 0.8728,
           "support": 512
         }
       },
@@ -124,8 +124,8 @@
           [
             459,
             24,
-            21,
-            19
+            22,
+            18
           ],
           [
             10,
@@ -142,8 +142,8 @@
           [
             20,
             8,
-            40,
-            444
+            45,
+            439
           ]
         ]
       }
@@ -151,12 +151,12 @@
     {
       "tier": "bronze",
       "documents": 2000,
-      "accuracy": 0.896,
-      "macro_f1": 0.8954,
+      "accuracy": 0.894,
+      "macro_f1": 0.8933,
       "mean_confidence": 0.7746,
-      "expected_calibration_error": 0.1214,
+      "expected_calibration_error": 0.1194,
       "low_confidence_share": 0.1745,
-      "ms_per_100_docs": 11.28,
+      "ms_per_100_docs": 12.23,
       "per_class": {
         "World": {
           "precision": 0.8958,
@@ -171,15 +171,15 @@
           "support": 498
         },
         "Business": {
-          "precision": 0.8811,
+          "precision": 0.8715,
           "recall": 0.8565,
-          "f1": 0.8686,
+          "f1": 0.8639,
           "support": 467
         },
         "Sci/Tech": {
-          "precision": 0.8821,
-          "recall": 0.877,
-          "f1": 0.8795,
+          "precision": 0.8829,
+          "recall": 0.8691,
+          "f1": 0.876,
           "support": 512
         }
       },
@@ -194,8 +194,8 @@
           [
             464,
             26,
-            18,
-            15
+            19,
+            14
           ],
           [
             10,
@@ -212,8 +212,8 @@
           [
             21,
             10,
-            32,
-            449
+            36,
+            445
           ]
         ]
       }
@@ -225,13 +225,13 @@
       "scored": 24,
       "correct": 24,
       "accuracy": 1.0,
-      "mean_confidence_out_of_domain": 0.7718,
+      "mean_confidence_out_of_domain": 0.8194,
       "items": [
         {
           "text": "The striker scored a hat-trick as his side won the derby 3-0.",
           "expected": "Sports",
           "predicted": "Sports",
-          "confidence": 0.9702,
+          "confidence": 0.9889,
           "correct": true,
           "note": "clear"
         },
@@ -239,7 +239,7 @@
           "text": "She defended her title in the 100 metres final on Sunday.",
           "expected": "Sports",
           "predicted": "Sports",
-          "confidence": 0.9469,
+          "confidence": 0.9793,
           "correct": true,
           "note": "clear"
         },
@@ -247,7 +247,7 @@
           "text": "The coach was sacked after a fifth straight defeat.",
           "expected": "Sports",
           "predicted": "Sports",
-          "confidence": 0.9612,
+          "confidence": 0.9822,
           "correct": true,
           "note": "clear"
         },
@@ -255,7 +255,7 @@
           "text": "The marathon world record was broken in Berlin.",
           "expected": "Sports",
           "predicted": "Sports",
-          "confidence": 0.8184,
+          "confidence": 0.6002,
           "correct": true,
           "note": "clear"
         },
@@ -263,7 +263,7 @@
           "text": "The league announced a salary cap increase for next season.",
           "expected": "Sports",
           "predicted": "Sports",
-          "confidence": 0.9573,
+          "confidence": 0.9716,
           "correct": true,
           "note": "clear"
         },
@@ -271,7 +271,7 @@
           "text": "The tennis champion withdrew from the tournament with a wrist injury.",
           "expected": "Sports",
           "predicted": "Sports",
-          "confidence": 0.9571,
+          "confidence": 0.9764,
           "correct": true,
           "note": "clear"
         },
@@ -279,7 +279,7 @@
           "text": "Shares in the airline fell 6% after it cut its profit forecast.",
           "expected": "Business",
           "predicted": "Business",
-          "confidence": 0.9562,
+          "confidence": 0.968,
           "correct": true,
           "note": "clear"
         },
@@ -287,7 +287,7 @@
           "text": "The central bank raised interest rates by a quarter point.",
           "expected": "Business",
           "predicted": "Business",
-          "confidence": 0.9613,
+          "confidence": 0.9737,
           "correct": true,
           "note": "clear"
         },
@@ -295,7 +295,7 @@
           "text": "The retailer reported record quarterly revenue and raised its dividend.",
           "expected": "Business",
           "predicted": "Business",
-          "confidence": 0.9653,
+          "confidence": 0.9741,
           "correct": true,
           "note": "clear"
         },
@@ -303,7 +303,7 @@
           "text": "The euro slipped against the dollar after the ECB's policy meeting.",
           "expected": "Business",
           "predicted": "Business",
-          "confidence": 0.9379,
+          "confidence": 0.9716,
           "correct": true,
           "note": "clear"
         },
@@ -311,7 +311,7 @@
           "text": "Bond yields rose after stronger-than-expected jobs data.",
           "expected": "Business",
           "predicted": "Business",
-          "confidence": 0.7813,
+          "confidence": 0.9725,
           "correct": true,
           "note": "clear"
         },
@@ -319,7 +319,7 @@
           "text": "A court ruled that the merger could proceed.",
           "expected": "Business",
           "predicted": "Business",
-          "confidence": 0.9079,
+          "confidence": 0.9304,
           "correct": true,
           "note": "clear"
         },
@@ -327,7 +327,7 @@
           "text": "Apple unveiled a new chip that it says doubles battery life.",
           "expected": "Sci/Tech",
           "predicted": "Sci/Tech",
-          "confidence": 0.979,
+          "confidence": 0.9558,
           "correct": true,
           "note": "clear"
         },
@@ -335,7 +335,7 @@
           "text": "Researchers published a paper on a faster way to train language models.",
           "expected": "Sci/Tech",
           "predicted": "Sci/Tech",
-          "confidence": 0.965,
+          "confidence": 0.9556,
           "correct": true,
           "note": "clear"
         },
@@ -343,7 +343,7 @@
           "text": "A ransomware attack forced hospitals to switch to paper records.",
           "expected": "Sci/Tech",
           "predicted": "Sci/Tech",
-          "confidence": 0.9552,
+          "confidence": 0.9513,
           "correct": true,
           "note": "clear"
         },
@@ -351,7 +351,7 @@
           "text": "A probe landed on the moon's south pole and began sending images.",
           "expected": "Sci/Tech",
           "predicted": "Sci/Tech",
-          "confidence": 0.9622,
+          "confidence": 0.9176,
           "correct": true,
           "note": "clear"
         },
@@ -359,7 +359,7 @@
           "text": "Scientists reported the first image of a black hole's shadow.",
           "expected": "Sci/Tech",
           "predicted": "Sci/Tech",
-          "confidence": 0.9601,
+          "confidence": 0.9572,
           "correct": true,
           "note": "clear"
         },
@@ -367,7 +367,7 @@
           "text": "A new open-source tool compiles Python to WebAssembly.",
           "expected": "Sci/Tech",
           "predicted": "Sci/Tech",
-          "confidence": 0.9791,
+          "confidence": 0.9699,
           "correct": true,
           "note": "clear"
         },
@@ -375,7 +375,7 @@
           "text": "The foreign minister met counterparts in Geneva for peace talks.",
           "expected": "World",
           "predicted": "World",
-          "confidence": 0.9869,
+          "confidence": 0.9893,
           "correct": true,
           "note": "clear"
         },
@@ -383,7 +383,7 @@
           "text": "A ceasefire was announced after weeks of border clashes.",
           "expected": "World",
           "predicted": "World",
-          "confidence": 0.9876,
+          "confidence": 0.9894,
           "correct": true,
           "note": "clear"
         },
@@ -391,7 +391,7 @@
           "text": "Voters went to the polls in a closely watched general election.",
           "expected": "World",
           "predicted": "World",
-          "confidence": 0.9637,
+          "confidence": 0.8727,
           "correct": true,
           "note": "clear"
         },
@@ -399,7 +399,7 @@
           "text": "The prime minister resigned after losing a confidence vote.",
           "expected": "World",
           "predicted": "World",
-          "confidence": 0.9696,
+          "confidence": 0.9688,
           "correct": true,
           "note": "clear"
         },
@@ -407,7 +407,7 @@
           "text": "Aid agencies warned of famine in the drought-hit region.",
           "expected": "World",
           "predicted": "World",
-          "confidence": 0.9752,
+          "confidence": 0.9855,
           "correct": true,
           "note": "clear"
         },
@@ -415,7 +415,7 @@
           "text": "Protesters gathered outside parliament ahead of the vote.",
           "expected": "World",
           "predicted": "World",
-          "confidence": 0.985,
+          "confidence": 0.9834,
           "correct": true,
           "note": "clear"
         },
@@ -423,7 +423,7 @@
           "text": "Nvidia's data-centre revenue surged as demand for AI chips outpaced supply.",
           "expected": null,
           "predicted": "Sci/Tech",
-          "confidence": 0.9686,
+          "confidence": 0.9474,
           "correct": null,
           "note": "ambiguous: business results or technology story"
         },
@@ -431,7 +431,7 @@
           "text": "Tesla recalled 50,000 cars over a software fault.",
           "expected": null,
           "predicted": "Sci/Tech",
-          "confidence": 0.7978,
+          "confidence": 0.8295,
           "correct": null,
           "note": "ambiguous: business or technology story"
         },
@@ -439,7 +439,7 @@
           "text": "The film won the Palme d'Or at Cannes.",
           "expected": null,
           "predicted": "World",
-          "confidence": 0.5699,
+          "confidence": 0.8277,
           "correct": null,
           "note": "out of domain: entertainment is not one of the four classes"
         },
@@ -447,7 +447,7 @@
           "text": "Whisk the eggs with the sugar until the mixture is pale.",
           "expected": null,
           "predicted": "Sci/Tech",
-          "confidence": 0.7507,
+          "confidence": 0.6731,
           "correct": null,
           "note": "out of domain: a recipe, not news"
         }

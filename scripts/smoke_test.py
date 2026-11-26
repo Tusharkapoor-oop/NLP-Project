@@ -112,6 +112,13 @@ def main() -> int:
         explanation = response.json()
         check("explanation_method" in explanation, "explanation states its method")
         check(isinstance(explanation.get("tokens"), list), "explanation returns token evidence")
+        reasoning = explanation.get("reasoning") or {}
+        check(bool(reasoning.get("summary")), "reasoning explains the verdict in words")
+        check(
+            reasoning.get("confidence_band") in {"high", "moderate", "low", "very low"},
+            "reasoning reports a confidence band",
+        )
+        check(bool(reasoning.get("caveat")), "reasoning states its own limitations")
 
         # --- feedback ledger (read-only) ---
         response = client.get("/v1/feedback")

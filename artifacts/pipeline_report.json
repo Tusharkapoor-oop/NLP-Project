@@ -1,32 +1,28 @@
 {
-  "started_at": "2026-11-16T11:56:18",
+  "started_at": "2026-11-25T21:54:31",
   "trained": [],
-  "skipped": [
-    "bronze",
-    "silver",
-    "gold"
-  ],
+  "skipped": [],
   "verified": [
     {
       "tier": "bronze",
       "shape_ok": true,
       "probabilities_normalised": true,
-      "accuracy": 0.895,
-      "macro_f1": 0.8944
+      "accuracy": 0.897,
+      "macro_f1": 0.8963
     },
     {
       "tier": "silver",
       "shape_ok": true,
       "probabilities_normalised": true,
-      "accuracy": 0.8915,
-      "macro_f1": 0.8911
+      "accuracy": 0.894,
+      "macro_f1": 0.8935
     },
     {
       "tier": "gold",
       "shape_ok": true,
       "probabilities_normalised": true,
-      "accuracy": 0.9067,
-      "macro_f1": 0.9065
+      "accuracy": 0.9015,
+      "macro_f1": 0.9008
     }
   ],
   "gate": 0.85,

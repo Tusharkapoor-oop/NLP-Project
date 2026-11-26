@@ -1,95 +1,130 @@
 {
-  "generated_at": "2026-11-17T04:37:02+00:00",
-  "documents": 200,
+  "generated_at": "2026-11-19T09:37:57+00:00",
+  "documents": 1000,
   "tiers": [
     {
       "tier": "gold",
-      "documents": 200,
-      "correct": 185,
-      "wrong": 15,
-      "accuracy": 0.925,
+      "documents": 1000,
+      "correct": 905,
+      "wrong": 95,
+      "accuracy": 0.905,
       "max_tokens_read": 64,
       "token_length": {
-        "mean": 52.6,
-        "p50": 50,
-        "p95": 83,
-        "max": 130
+        "mean": 53.5,
+        "p50": 51,
+        "p95": 85,
+        "max": 201
       },
       "failure_categories": [
         {
           "category": "near_miss_boundary",
-          "count": 11,
-          "share_of_errors": 0.7333,
+          "count": 58,
+          "share_of_errors": 0.6105,
           "examples": [
             {
               "text": "BearingPoint Wins ID Project at TSA BearingPoint Inc. of McLean won a \\$12 million contract from the Transportation Security Administration to begin the third phase in the agency's program to create a standard identification card for U.S. transportation employees.",
               "truth": "Sci/Tech",
               "predicted": "Business",
-              "confidence": 0.8707,
+              "confidence": 0.8943,
               "tokens": 53
             },
             {
               "text": "New York bans rally against Bush New York bans a huge rally against President Bush before the Republican Convention on environmental grounds.",
               "truth": "World",
               "predicted": "Sci/Tech",
-              "confidence": 0.422,
+              "confidence": 0.4236,
               "tokens": 27
             },
             {
               "text": "Circuit City to host Verizon Wireless stores Circuit City Stores Inc. and Verizon Wireless signed an agreement to install Verizon Wireless stores in more than 570 Circuit City Superstores around the country, they said Monday.",
               "truth": "Business",
               "predicted": "Sci/Tech",
-              "confidence": 0.935,
+              "confidence": 0.9382,
               "tokens": 48
             }
           ]
         },
         {
           "category": "long_document",
-          "count": 2,
-          "share_of_errors": 0.1333,
+          "count": 22,
+          "share_of_errors": 0.2316,
           "examples": [
             {
               "text": "FDA to Inspect Boston Scientific Stent Plant -WSJ (Reuters) Reuters - The U.S. Food and Drug Administration\\expects to inspect Boston Scientific Corp.'s Galway, Ireland\\factory in the \"near future\" as part of its probe into the\\company's coronary stent recall, the Wall Street Jou",
               "truth": "Sci/Tech",
               "predicted": "Business",
-              "confidence": 0.8518,
+              "confidence": 0.8565,
               "tokens": 75
             },
             {
               "text": "Advanced Neuromodulation takes stake in Cyberonics CHICAGO, Aug 20 (Reuters) - Advanced Neuromodulation Systems (ANSI.O: Quote, Profile, Research) on Friday said it took an equity stake in Cyberonics Inc. (CYBX.O: Quote, Profile, Research) and initiated discussions about combinin",
               "truth": "Business",
               "predicted": "Sci/Tech",
-              "confidence": 0.7429,
+              "confidence": 0.747,
               "tokens": 77
-            }
-          ]
-        },
-        {
-          "category": "other",
-          "count": 1,
-          "share_of_errors": 0.0667,
-          "examples": [
+            },
             {
-              "text": "China offended by Nike advertisement China has voiced its anger over a Nike advertisement in which a US basketball star fights off a series of ancient Chinese characters.",
-              "truth": "Sports",
-              "predicted": "World",
-              "confidence": 0.3326,
-              "tokens": 31
+              "text": "Red Sox Take Control of AL Wild-Card Race The surging Boston Red Sox have seized control of the AL wild-card race - with an eye on winning their division. Derek Lowe (13-10) pitched effectively into the eighth inning and Boston completed a three-game sweep of the Anaheim Angels w",
+              "truth": "World",
+              "predicted": "Sports",
+              "confidence": 0.9871,
+              "tokens": 85
             }
           ]
         },
         {
           "category": "confident_error",
-          "count": 1,
-          "share_of_errors": 0.0667,
+          "count": 12,
+          "share_of_errors": 0.1263,
           "examples": [
             {
               "text": "Patchwork of FTAs won #39;t do - Doha Round crucial WORLD Trade Organisation (WTO) members have finally established a framework for negotiations to conclude the Doha Round. This is good news.",
               "truth": "Sci/Tech",
               "predicted": "Business",
-              "confidence": 0.962,
+              "confidence": 0.9706,
               "tokens": 43
+            },
+            {
+              "text": "Ads, Not Just Athletes, Were in Olympics Spotlight During the 1,210 hours of Olympics coverage across the NBC Universal networks, audiences were exposed to 13,000 to 14,000 commercials.",
+              "truth": "Business",
+              "predicted": "Sports",
+              "confidence": 0.9829,
+              "tokens": 40
+            },
+            {
+              "text": "Rose owes almost \\$1m in back taxes PLANTATION, Fla. -- Pete Rose owes almost \\$1 million in federal back taxes, but he is making monthly payments on the debt, his representative said yesterday.",
+              "truth": "Sports",
+              "predicted": "Business",
+              "confidence": 0.968,
+              "tokens": 47
+            }
+          ]
+        },
+        {
+          "category": "other",
+          "count": 3,
+          "share_of_errors": 0.0316,
+          "examples": [
+            {
+              "text": "China offended by Nike advertisement China has voiced its anger over a Nike advertisement in which a US basketball star fights off a series of ancient Chinese characters.",
+              "truth": "Sports",
+              "predicted": "World",
+              "confidence": 0.3332,
+              "tokens": 31
+            },
+            {
+              "text": "Boy's Murder Case Entangled in Fight Over Antidepressants One murder case has attracted special attention amid a debate over the safety of antidepressant use in children and teenagers.",
+              "truth": "Business",
+              "predicted": "Sci/Tech",
+              "confidence": 0.4917,
+              "tokens": 40
+            },
+            {
+              "text": "Once Elusive, Orchids Flourish on Taiwanese Production Line Taiwan is seeking to dominate the world's orchid industry, and its government plans to bring heavy public spending into the effort.",
+              "truth": "Business",
+              "predicted": "Sci/Tech",
+              "confidence": 0.6842,
+              "tokens": 37
             }
           ]
         }
@@ -98,61 +133,61 @@
         "by_length": [
           {
             "name": "short (<=45 tokens)",
-            "documents": 69,
-            "accuracy": 0.8986,
-            "mean_confidence": 0.9254
+            "documents": 341,
+            "accuracy": 0.8944,
+            "mean_confidence": 0.9518
           },
           {
             "name": "medium",
-            "documents": 64,
-            "accuracy": 0.9062,
-            "mean_confidence": 0.9629
+            "documents": 355,
+            "accuracy": 0.938,
+            "mean_confidence": 0.9568
           },
           {
             "name": "long (>57 tokens)",
-            "documents": 67,
-            "accuracy": 0.9701,
-            "mean_confidence": 0.9576
+            "documents": 304,
+            "accuracy": 0.8783,
+            "mean_confidence": 0.9437
           }
         ],
         "by_class": [
           {
             "name": "class: World",
-            "documents": 60,
-            "accuracy": 0.9667,
-            "mean_confidence": 0.9729
+            "documents": 262,
+            "accuracy": 0.8664,
+            "mean_confidence": 0.9627
           },
           {
             "name": "class: Sports",
-            "documents": 53,
-            "accuracy": 0.9623,
-            "mean_confidence": 0.9554
+            "documents": 237,
+            "accuracy": 0.9747,
+            "mean_confidence": 0.9709
           },
           {
             "name": "class: Business",
-            "documents": 43,
-            "accuracy": 0.8605,
-            "mean_confidence": 0.9418
+            "documents": 238,
+            "accuracy": 0.8866,
+            "mean_confidence": 0.9364
           },
           {
             "name": "class: Sci/Tech",
-            "documents": 44,
-            "accuracy": 0.8864,
-            "mean_confidence": 0.9123
+            "documents": 263,
+            "accuracy": 0.8973,
+            "mean_confidence": 0.9351
           }
         ],
         "by_shape": [
           {
             "name": "headline-shaped (<3 sentences)",
-            "documents": 160,
-            "accuracy": 0.9313,
-            "mean_confidence": 0.9494
+            "documents": 746,
+            "accuracy": 0.9169,
+            "mean_confidence": 0.9566
           },
           {
             "name": "article-shaped (>=3 sentences)",
-            "documents": 40,
-            "accuracy": 0.9,
-            "mean_confidence": 0.9437
+            "documents": 254,
+            "accuracy": 0.8701,
+            "mean_confidence": 0.9352
           }
         ]
       },
@@ -160,85 +195,127 @@
     },
     {
       "tier": "silver",
-      "documents": 200,
-      "correct": 182,
-      "wrong": 18,
-      "accuracy": 0.91,
+      "documents": 1000,
+      "correct": 900,
+      "wrong": 100,
+      "accuracy": 0.9,
       "max_tokens_read": 64,
       "token_length": {
-        "mean": 58.9,
-        "p50": 59,
-        "p95": 85,
-        "max": 146
+        "mean": 59.1,
+        "p50": 58,
+        "p95": 90,
+        "max": 216
       },
       "failure_categories": [
         {
           "category": "near_miss_boundary",
-          "count": 12,
-          "share_of_errors": 0.6667,
+          "count": 55,
+          "share_of_errors": 0.55,
           "examples": [
             {
-              "text": "Yahoo Unveils Budget Domains Deal Domain hosting and parking services drop in price, rise in capacity to lure small businesses.",
-              "truth": "Sci/Tech",
-              "predicted": "Business",
-              "confidence": 0.7064,
-              "tokens": 31
+              "text": "China offended by Nike advertisement China has voiced its anger over a Nike advertisement in which a US basketball star fights off a series of ancient Chinese characters.",
+              "truth": "Sports",
+              "predicted": "World",
+              "confidence": 0.9219,
+              "tokens": 42
             },
             {
-              "text": "Major Rathore is a perfectionist to the core A man of words, commitment and warmth. Rajyvardhan Singh Rathore combines all these qualities. And he, of course, is one of the most talented shooters of recent times. ",
-              "truth": "Sports",
-              "predicted": "Sci/Tech",
-              "confidence": 0.5113,
-              "tokens": 53
+              "text": "Govt denies spam campaign breaks law The Federal Government has rejected Opposition calls for an inquiry into the Prime Minister #39;s use of his son #39;s computer software company to spam voters with Liberal Party election material.",
+              "truth": "Sci/Tech",
+              "predicted": "World",
+              "confidence": 0.6567,
+              "tokens": 58
             },
             {
               "text": "Canada set to press US on softwood VANCOUVER -- Canada will step up political pressure on the US government to drop punitive duties on Canadian softwood lumber imports in the wake of a pivotal trade ruling.",
               "truth": "Business",
               "predicted": "World",
-              "confidence": 0.8788,
+              "confidence": 0.786,
               "tokens": 51
             }
           ]
         },
         {
           "category": "long_document",
-          "count": 5,
-          "share_of_errors": 0.2778,
+          "count": 34,
+          "share_of_errors": 0.34,
           "examples": [
             {
               "text": "FDA to Inspect Boston Scientific Stent Plant -WSJ (Reuters) Reuters - The U.S. Food and Drug Administration\\expects to inspect Boston Scientific Corp.'s Galway, Ireland\\factory in the \"near future\" as part of its probe into the\\company's coronary stent recall, the Wall Street Jou",
               "truth": "Sci/Tech",
               "predicted": "Business",
-              "confidence": 0.9996,
+              "confidence": 0.9984,
               "tokens": 75
+            },
+            {
+              "text": "The Olympics - weapon of mass distraction As Australians watch their country #39;s flag being raised yet again in Athens, it can be imagined that no one is more pleased, nor more relieved, than Prime Minister John Howard, writes The Dominion Post in an editorial. ",
+              "truth": "World",
+              "predicted": "Sports",
+              "confidence": 0.5194,
+              "tokens": 66
             },
             {
               "text": "Urbina heads to Venezuela after mother reportedly kidnapped Detroit Tigers closer Ugueth Urbina, whose father was killed in a robbery 10 years ago, rushed back to Venezuela on Thursday after his mother was apparently kidnapped at a home Urbina owns in his native country.",
               "truth": "Sports",
               "predicted": "World",
-              "confidence": 0.9965,
+              "confidence": 0.9985,
               "tokens": 67
-            },
-            {
-              "text": "Bush's Record \\\\\"WASHINGTON (AP) -- Documents that should have been written to explain gaps in\\President Bush's Texas Air National Guard service are missing from the military\\records released about his service in 1972 and 1973, according to regulations\\and outside experts.\"\\\\\"For",
-              "truth": "Sci/Tech",
-              "predicted": "World",
-              "confidence": 0.6383,
-              "tokens": 146
             }
           ]
         },
         {
           "category": "confident_error",
-          "count": 1,
-          "share_of_errors": 0.0556,
+          "count": 8,
+          "share_of_errors": 0.08,
           "examples": [
             {
-              "text": "China offended by Nike advertisement China has voiced its anger over a Nike advertisement in which a US basketball star fights off a series of ancient Chinese characters.",
-              "truth": "Sports",
+              "text": "Paes-Bhupathi lose to Ancic-Ljubicic (Reuters) Reuters - Mario Ancic and Ivan Ljubicic of Croatia beat fifth-seeded Mahesh Bhupathi and Leander Paes of India 7-6 (7-5) 4-6 16-14 in the men's doubles bronze medal match at the Olympic Games on Friday.",
+              "truth": "World",
+              "predicted": "Sports",
+              "confidence": 0.954,
+              "tokens": 62
+            },
+            {
+              "text": "You're Athletes, Not Journalists Olympians can do media interviews but they'd better not blog. The International Olympic Committee, interested in protecting lucrative broadcasting contracts, forbids any activity that might upset the networks.",
+              "truth": "Sci/Tech",
+              "predicted": "Sports",
+              "confidence": 0.9842,
+              "tokens": 60
+            },
+            {
+              "text": "What the Scottish Sunday papers say The Sunday Mail leads with the news that the official death toll from the Russian school siege in Beslan has risen to 348. The Sunday Post claims the figure could reach 400 and reports on Vladimir Putin #39;s ",
+              "truth": "Sci/Tech",
               "predicted": "World",
-              "confidence": 0.9486,
-              "tokens": 42
+              "confidence": 0.9569,
+              "tokens": 61
+            }
+          ]
+        },
+        {
+          "category": "other",
+          "count": 3,
+          "share_of_errors": 0.03,
+          "examples": [
+            {
+              "text": "Patchwork of FTAs won #39;t do - Doha Round crucial WORLD Trade Organisation (WTO) members have finally established a framework for negotiations to conclude the Doha Round. This is good news.",
+              "truth": "Sci/Tech",
+              "predicted": "Business",
+              "confidence": 0.6098,
+              "tokens": 47
+            },
+            {
+              "text": "Ads, Not Just Athletes, Were in Olympics Spotlight During the 1,210 hours of Olympics coverage across the NBC Universal networks, audiences were exposed to 13,000 to 14,000 commercials.",
+              "truth": "Business",
+              "predicted": "Sports",
+              "confidence": 0.7071,
+              "tokens": 46
+            },
+            {
+              "text": "Rose owes almost \\$1m in back taxes PLANTATION, Fla. -- Pete Rose owes almost \\$1 million in federal back taxes, but he is making monthly payments on the debt, his representative said yesterday.",
+              "truth": "Sports",
+              "predicted": "Business",
+              "confidence": 0.5545,
+              "tokens": 48
             }
           ]
         }
@@ -246,62 +323,62 @@
       "slices": {
         "by_length": [
           {
-            "name": "short (<=52 tokens)",
-            "documents": 70,
-            "accuracy": 0.8857,
-            "mean_confidence": 0.9106
+            "name": "short (<=51 tokens)",
+            "documents": 339,
+            "accuracy": 0.8968,
+            "mean_confidence": 0.9202
           },
           {
             "name": "medium",
-            "documents": 64,
-            "accuracy": 0.9219,
-            "mean_confidence": 0.9446
+            "documents": 334,
+            "accuracy": 0.9072,
+            "mean_confidence": 0.934
           },
           {
-            "name": "long (>65 tokens)",
-            "documents": 66,
-            "accuracy": 0.9242,
-            "mean_confidence": 0.948
+            "name": "long (>64 tokens)",
+            "documents": 327,
+            "accuracy": 0.896,
+            "mean_confidence": 0.9339
           }
         ],
         "by_class": [
           {
             "name": "class: World",
-            "documents": 60,
-            "accuracy": 0.9667,
-            "mean_confidence": 0.9693
+            "documents": 262,
+            "accuracy": 0.8702,
+            "mean_confidence": 0.9489
           },
           {
             "name": "class: Sports",
-            "documents": 53,
-            "accuracy": 0.9245,
-            "mean_confidence": 0.9376
+            "documents": 237,
+            "accuracy": 0.962,
+            "mean_confidence": 0.956
           },
           {
             "name": "class: Business",
-            "documents": 43,
-            "accuracy": 0.9302,
-            "mean_confidence": 0.9198
+            "documents": 238,
+            "accuracy": 0.895,
+            "mean_confidence": 0.9081
           },
           {
             "name": "class: Sci/Tech",
-            "documents": 44,
-            "accuracy": 0.7955,
-            "mean_confidence": 0.8947
+            "documents": 263,
+            "accuracy": 0.8783,
+            "mean_confidence": 0.9049
           }
         ],
         "by_shape": [
           {
             "name": "headline-shaped (<3 sentences)",
-            "documents": 160,
-            "accuracy": 0.9187,
-            "mean_confidence": 0.9292
+            "documents": 746,
+            "accuracy": 0.9062,
+            "mean_confidence": 0.9291
           },
           {
             "name": "article-shaped (>=3 sentences)",
-            "documents": 40,
-            "accuracy": 0.875,
-            "mean_confidence": 0.9524
+            "documents": 254,
+            "accuracy": 0.8819,
+            "mean_confidence": 0.9299
           }
         ]
       },
@@ -309,57 +386,99 @@
     },
     {
       "tier": "bronze",
-      "documents": 200,
-      "correct": 179,
-      "wrong": 21,
-      "accuracy": 0.895,
+      "documents": 1000,
+      "correct": 900,
+      "wrong": 100,
+      "accuracy": 0.9,
       "max_tokens_read": 1000000000,
       "token_length": {
-        "mean": 58.9,
-        "p50": 59,
-        "p95": 85,
-        "max": 146
+        "mean": 59.1,
+        "p50": 58,
+        "p95": 90,
+        "max": 216
       },
       "failure_categories": [
         {
           "category": "near_miss_boundary",
-          "count": 20,
-          "share_of_errors": 0.9524,
+          "count": 82,
+          "share_of_errors": 0.82,
           "examples": [
             {
               "text": "Yahoo Unveils Budget Domains Deal Domain hosting and parking services drop in price, rise in capacity to lure small businesses.",
               "truth": "Sci/Tech",
               "predicted": "Business",
-              "confidence": 0.5945,
+              "confidence": 0.6047,
               "tokens": 31
             },
             {
               "text": "Govt denies spam campaign breaks law The Federal Government has rejected Opposition calls for an inquiry into the Prime Minister #39;s use of his son #39;s computer software company to spam voters with Liberal Party election material.",
               "truth": "Sci/Tech",
               "predicted": "World",
-              "confidence": 0.5319,
+              "confidence": 0.5283,
               "tokens": 58
             },
             {
               "text": "Major Rathore is a perfectionist to the core A man of words, commitment and warmth. Rajyvardhan Singh Rathore combines all these qualities. And he, of course, is one of the most talented shooters of recent times. ",
               "truth": "Sports",
               "predicted": "Sci/Tech",
-              "confidence": 0.3337,
+              "confidence": 0.3274,
               "tokens": 53
             }
           ]
         },
         {
           "category": "other",
-          "count": 1,
-          "share_of_errors": 0.0476,
+          "count": 15,
+          "share_of_errors": 0.15,
           "examples": [
             {
               "text": "China offended by Nike advertisement China has voiced its anger over a Nike advertisement in which a US basketball star fights off a series of ancient Chinese characters.",
               "truth": "Sports",
               "predicted": "World",
-              "confidence": 0.4567,
+              "confidence": 0.4602,
               "tokens": 42
+            },
+            {
+              "text": "Ads, Not Just Athletes, Were in Olympics Spotlight During the 1,210 hours of Olympics coverage across the NBC Universal networks, audiences were exposed to 13,000 to 14,000 commercials.",
+              "truth": "Business",
+              "predicted": "Sports",
+              "confidence": 0.4904,
+              "tokens": 46
+            },
+            {
+              "text": "A monkey off their back Danielle Rhoades still remembers the taste of debt: peanut butter and jelly sandwiches and tuna fish. That #39;s mainly what she subsisted on for a year - after living more extravagantly during her first year ",
+              "truth": "Business",
+              "predicted": "Sports",
+              "confidence": 0.3726,
+              "tokens": 58
+            }
+          ]
+        },
+        {
+          "category": "confident_error",
+          "count": 3,
+          "share_of_errors": 0.03,
+          "examples": [
+            {
+              "text": "What the Scottish Sunday papers say The Sunday Mail leads with the news that the official death toll from the Russian school siege in Beslan has risen to 348. The Sunday Post claims the figure could reach 400 and reports on Vladimir Putin #39;s ",
+              "truth": "Sci/Tech",
+              "predicted": "World",
+              "confidence": 0.8052,
+              "tokens": 61
+            },
+            {
+              "text": "Indians Squirrel Away 4-3 Win Over Yanks CLEVELAND - Coco Crisp caused more commotion than a runaway squirrel, diving headfirst for a go-ahead bunt single in the eighth inning that sent Cleveland over the New York Yankees 4-3 Wednesday night, ending the Indians' nine-game losing ",
+              "truth": "World",
+              "predicted": "Sports",
+              "confidence": 0.9085,
+              "tokens": 111
+            },
+            {
+              "text": "Consumer Spending Up 0.8 Percent in July WASHINGTON - After taking a rest in June, the nation's consumers were full of energy last month, boosting their spending by a strong 0.8 percent, a hopeful sign the economy may be emerging from a summer funk.    The over-the-month increase",
+              "truth": "World",
+              "predicted": "Business",
+              "confidence": 0.898,
+              "tokens": 125
             }
           ]
         }
@@ -367,62 +486,62 @@
       "slices": {
         "by_length": [
           {
-            "name": "short (<=52 tokens)",
-            "documents": 70,
-            "accuracy": 0.8429,
-            "mean_confidence": 0.7068
+            "name": "short (<=51 tokens)",
+            "documents": 339,
+            "accuracy": 0.8643,
+            "mean_confidence": 0.7514
           },
           {
             "name": "medium",
-            "documents": 64,
-            "accuracy": 0.9531,
-            "mean_confidence": 0.8193
+            "documents": 334,
+            "accuracy": 0.9251,
+            "mean_confidence": 0.7901
           },
           {
-            "name": "long (>65 tokens)",
-            "documents": 66,
-            "accuracy": 0.8939,
-            "mean_confidence": 0.8011
+            "name": "long (>64 tokens)",
+            "documents": 327,
+            "accuracy": 0.9113,
+            "mean_confidence": 0.7974
           }
         ],
         "by_class": [
           {
             "name": "class: World",
-            "documents": 60,
-            "accuracy": 0.95,
-            "mean_confidence": 0.8392
+            "documents": 262,
+            "accuracy": 0.8702,
+            "mean_confidence": 0.8123
           },
           {
             "name": "class: Sports",
-            "documents": 53,
-            "accuracy": 0.9057,
-            "mean_confidence": 0.7429
+            "documents": 237,
+            "accuracy": 0.9662,
+            "mean_confidence": 0.8054
           },
           {
             "name": "class: Business",
-            "documents": 43,
-            "accuracy": 0.907,
-            "mean_confidence": 0.7409
+            "documents": 238,
+            "accuracy": 0.8866,
+            "mean_confidence": 0.7574
           },
           {
             "name": "class: Sci/Tech",
-            "documents": 44,
-            "accuracy": 0.7955,
-            "mean_confidence": 0.7543
+            "documents": 263,
+            "accuracy": 0.8821,
+            "mean_confidence": 0.743
           }
         ],
         "by_shape": [
           {
             "name": "headline-shaped (<3 sentences)",
-            "documents": 160,
-            "accuracy": 0.8938,
-            "mean_confidence": 0.7616
+            "documents": 746,
+            "accuracy": 0.8981,
+            "mean_confidence": 0.7739
           },
           {
             "name": "article-shaped (>=3 sentences)",
-            "documents": 40,
-            "accuracy": 0.9,
-            "mean_confidence": 0.8231
+            "documents": 254,
+            "accuracy": 0.9055,
+            "mean_confidence": 0.7954
           }
         ]
       },

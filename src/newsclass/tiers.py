@@ -72,11 +72,12 @@ class BronzeModel(TierModel):
 
         self._pipeline = joblib.load(path)
         metrics = self.directory / "metrics.json"
-        self._labels = (
+        labels = (
             json.loads(metrics.read_text(encoding="utf-8")).get("labels")
             if metrics.exists()
             else None
         ) or ["World", "Sports", "Business", "Sci/Tech"]
+        self._labels = [str(label) for label in labels]
 
     @property
     def ready(self) -> bool:
@@ -223,8 +224,16 @@ class GoldModel(TierModel):
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
         torch.set_num_threads(max(1, min(4, torch.get_num_threads() or 4)))
-        self._tokenizer = AutoTokenizer.from_pretrained(str(self.directory))
-        self._model = AutoModelForSequenceClassification.from_pretrained(str(self.directory))
+        try:
+            self._tokenizer = AutoTokenizer.from_pretrained(
+                str(self.directory), local_files_only=True
+            )
+            self._model = AutoModelForSequenceClassification.from_pretrained(
+                str(self.directory), local_files_only=True
+            )
+        except OSError:
+            self._tokenizer = AutoTokenizer.from_pretrained(str(self.directory))
+            self._model = AutoModelForSequenceClassification.from_pretrained(str(self.directory))
         self._model.eval()
         self._torch = torch  # kept for the explainability path
         id2label = getattr(self._model.config, "id2label", {}) or {}

@@ -166,6 +166,19 @@ require a rebuild.
   estimates suggest.
 - **No authentication or rate limiting.** This service must sit behind an API
   gateway before it is exposed to untrusted traffic.
+- **The Business/Sci-Tech boundary encodes 2004 filing habits.** AG News labelled
+technology-company business stories as Sci/Tech; a 2026 business desk files them
+under Business. The models reproduce the labels they were given rather than
+inventing a bias: ten plain business sentences with no technology word are
+Business 10/10, and adding one technology token flips the verdict. On the 62
+human-adjudicated 2026 documents gold files 8 of 18 business-desk articles as
+Sci/Tech and moves no technology article to Business; in-domain the same error is
+15 of 250 Business rows. A finance-framing post-rule was measured and **not
+shipped** — it re-filed none of the 62 while costing 2-3 in-domain labels per
+1,000 (`artifacts/framing_report.json`, `scripts/framing_rule.py`). Consumers
+should not read a Sci/Tech verdict as "this is a technology story" when the text
+also carries money, markets or corporate-action vocabulary. The corrective action
+is relabelling the ambiguous training rows and retraining.
 - **English only.** The preprocessing and the pre-trained model are English.
 - **Topic taxonomy is fixed** to the four AG News classes. Out-of-scope input is
   still forced into one of them with a confidence score; there is no "unknown"

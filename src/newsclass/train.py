@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 
 from .config import env_artifacts_dir
 from .text import normalize_text, tokenize
@@ -38,6 +39,46 @@ TRAIN_ROWS = 20_000
 MAX_LEN = 64
 MAX_VOCAB = 20_000
 EMBEDDING_DIM = 100
+EXTRA_TRAIN_ENV = "NEWSCLASS_EXTRA_TRAIN"
+
+
+def load_extra_train(path: str | Path | None = None) -> pd.DataFrame:
+    """Load optional worldwide RSS rows produced by ``gather_world_news.py``.
+
+    The file is JSONL with one object per line and at least ``text`` and
+    ``label`` (one of ``LABEL_NAMES``). The collector already excludes every
+    document used by the OOD evaluation, so this data can only enter the
+    *training* partition — never validation or test.
+
+    Returns an empty frame with the canonical columns when no file is
+    configured, which keeps the default training run byte-identical.
+    """
+    source = path or os.getenv(EXTRA_TRAIN_ENV)
+    columns = ["text", "label", "topic"]
+    if not source:
+        return pd.DataFrame(columns=columns)
+    file = Path(source)
+    if not file.exists():
+        raise FileNotFoundError(f"{EXTRA_TRAIN_ENV} points to a missing file: {file}")
+
+    rows: list[dict[str, object]] = []
+    seen: set[str] = set()
+    with file.open(encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError:
+                continue  # a torn line must not kill a long training run
+            label = str(item.get("label", ""))
+            text = str(item.get("text", "")).strip()
+            digest = str(item.get("sha1") or text)
+            if label not in LABEL_NAMES or len(text.split()) < 4 or digest in seen:
+                continue
+            seen.add(digest)
+            rows.append({"text": text, "label": LABEL_NAMES.index(label), "topic": label})
+    return pd.DataFrame(rows, columns=columns)
 
 
 @dataclass
@@ -109,10 +150,13 @@ def load_split(rows: int = TRAIN_ROWS, *, train_rows: int | None = None):
     os.environ.setdefault("HF_HOME", str(PROJECT_ROOT / ".hf_cache"))
     os.environ.setdefault("HF_DATASETS_CACHE", str(PROJECT_ROOT / ".hf_cache" / "datasets"))
 
-    from datasets import load_dataset
+    from datasets import DownloadConfig, load_dataset
     from sklearn.model_selection import train_test_split
 
-    raw = load_dataset(DATASET_NAME)
+    try:
+        raw = load_dataset(DATASET_NAME, download_config=DownloadConfig(local_files_only=True))
+    except (FileNotFoundError, ConnectionError, ValueError, OSError):
+        raw = load_dataset(DATASET_NAME)
     frame = raw["train"].select(range(min(rows, len(raw["train"])))).to_pandas()
     frame = frame.rename(columns={"label": "label"})
     frame["topic"] = frame["label"].map(dict(enumerate(LABEL_NAMES)))
@@ -134,6 +178,14 @@ def load_split(rows: int = TRAIN_ROWS, *, train_rows: int | None = None):
             random_state=SEED,
             stratify=train_df["label"],
         )
+
+    # Worldwide RSS documents are added AFTER the deterministic subsample so
+    # every tier sees the same extra rows. Validation and test remain the
+    # canonical AG News partitions — adding training data must never move the
+    # yardstick used to compare tiers or to measure OOD generalisation.
+    extra = load_extra_train()
+    if not extra.empty:
+        train_df = pd.concat([train_df, extra], ignore_index=True)
 
     return (
         train_df.reset_index(drop=True),

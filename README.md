@@ -82,6 +82,8 @@ docker compose -f docker/docker-compose.yml up --build
 |---|---|
 | The tier trade-off, made tangible | File one story and compare all three desks side by side; each row reports its own label and confidence |
 | Model evidence, not just a label | **Explain** calls `/v1/explain` and shows per-token contributions (exact coefficient × TF-IDF for bronze, gradient×input for the neural tiers) |
+| A human-readable reason | The same response carries `reasoning`: a grounded narrative, the words that drove (and opposed) the verdict, a confidence band, and **counterfactual re-scores** — remove a high-weight word and watch the score change |
+| Linked evidence views | Select any token chip to trace that word through the reasoning panel; the reveal uses GSAP staggers, Motion micro-interactions, and scroll-scrubbed parallax, all disabled under reduced-motion |
 | The feedback loop | **Send correction** writes to `/v1/feedback`; agreement and disagreement are both recorded as retraining data |
 | Live operational signals | `/v1/insights` backs a bounded traffic window: label mix, p50/p95 latency, confidence drift, tier usage |
 | A dedicated test bench | `GET /lab` runs every tier independently on the same copy: its own label, full probability distribution, server and round-trip latency, explanation, and a named fallback if one answered instead |
@@ -213,7 +215,7 @@ after the fact rather than hidden inside a config file.
 | Metrics | Request counts, latency histograms, confidence drift, fallbacks | `src/newsclass/metrics.py` |
 | Stateless containers | Models read from a mounted volume; no writes at runtime | `docker/Dockerfile` |
 | Reproducible builds | Multi-stage image, pinned base, non-root user | `docker/Dockerfile` |
-| Automated verification | 101 tests, CI matrix, accuracy gate, container smoke test | `tests/`, `.github/workflows/ci.yml` |
+| Automated verification | 291 tests, CI matrix, accuracy gate, container smoke test | `tests/`, `.github/workflows/ci.yml` |
 | Release gate | Refuses to ship an artifact below a macro-F1 threshold | `scripts/evaluate.py --gate` |
 | Accuracy audit | Per-class scores, calibration error, curated probes; gated in CI | `scripts/accuracy_report.py` |
 | Drift alarm | Weekly accuracy check on unseen news, per-tier floor, webhook + non-zero exit | `scripts/drift_check.py`, `.github/workflows/drift.yml` |
@@ -254,11 +256,28 @@ curl -X POST localhost:8000/v1/explain \
 ```
 
 The response extends `PredictionResponse` with `explanation_method`,
-`explanation_context` and a ranked `tokens` list. The method is native to the
-tier and named in the payload, so the evidence is never mistaken for more than
-it is: exact linear contributions for TF-IDF, gradient×input saliency for the
-neural tiers. A failed explanation degrades to
+`explanation_context`, a ranked `tokens` list and a `reasoning` object. The
+method is native to the tier and named in the payload, so the evidence is never
+mistaken for more than it is: exact linear contributions for TF-IDF,
+gradient×input saliency for the neural tiers. A failed explanation degrades to
 `"explanation_method": "unavailable"` without failing the prediction.
+
+`reasoning` is generated **from the returned numbers only**, so it cannot drift
+from the verdict it explains:
+
+| Field | Meaning |
+|---|---|
+| `summary` | One paragraph naming the label, confidence, strongest words, runner-up and margin |
+| `drivers` / `counter_drivers` | Words that pushed towards / against this label (function words filtered out of the narrative) |
+| `confidence_band` | `high` / `moderate` / `low` / `very low`, derived from confidence **and** margin |
+| `low_confidence_warning` | True when the model should be treated as a routing hint, not a verdict |
+| `perturbations` | Counterfactual re-scores: confidence after removing each top word (bronze, where this is exact and cheap) |
+| `caveat` | Explicit statement that this explains model arithmetic, not the truth of the story |
+
+For example, removing `apple` from the demo story moves bronze from 86.9% to
+73.2% (−13.7 points) — direct evidence that the word carried the verdict.
+Neural tiers omit counterfactuals on purpose: deleting a WordPiece fragment
+changes tokenisation, so the intervention is not well-defined.
 
 ### Feedback loop
 
@@ -300,10 +319,26 @@ registry is what the API reads at boot.
 | | Dataset | Source | Rows | Classes |
 |---|---|---|---|---|
 | Serving pipeline | **AG News** | `SetFit/ag_news` on Hugging Face | 20,000 used (120,000 available) | 4 |
+| Serving pipeline, worldwide extension | **Current global news** | Public RSS: BBC, The Guardian, Deutsche Welle, Al Jazeera, France 24, TechCrunch, Ars Technica, CNBC, ESPN | 468 documents in the checked-in corpus | 4 |
 | Notebook 2 | **BBC News** | `SetFit/bbc-news` on Hugging Face | 1,225 train / 1,000 test | 5 |
 
-Both are public, versioned on the Hugging Face Hub, and downloaded at runtime —
-no scraped URLs, no bundled data files.
+The AG News and BBC News datasets are public, versioned on the Hugging Face Hub,
+and downloaded at runtime. The worldwide extension is gathered from publisher
+feeds with `python scripts/gather_world_news.py`; labels come from the
+publisher's own section, every row keeps its source URL, and documents used by
+the OOD evaluation are excluded by text hash so the yardstick stays clean.
+
+```bash
+python scripts/gather_world_news.py                 # refresh artifacts/world_news.jsonl
+$env:NEWSCLASS_EXTRA_TRAIN="artifacts/world_news.jsonl"   # Windows
+export NEWSCLASS_EXTRA_TRAIN=artifacts/world_news.jsonl   # bash
+python scripts/run_pipeline.py --force --no-eval    # retrain all three tiers
+```
+
+The extra rows enter **training only**. Validation and test remain the
+canonical AG News partitions, so the tier comparison and the OOD audit stay
+comparable across runs. Without the environment variable, training is
+byte-identical to the AG-News-only baseline.
 
 ---
 
@@ -317,10 +352,13 @@ python scripts/adjudicate.py                    # same, with reviewer-corrected 
 ```
 
 ```
-gold    acc=0.9240 macro_f1=0.9238 conf=0.940 ECE=0.028 18669 ms/100 docs
-silver  acc=0.8910 macro_f1=0.8910 conf=0.939 ECE=0.051  1145 ms/100 docs
-bronze  acc=0.8990 macro_f1=0.8989 conf=0.780 ECE=0.121    11 ms/100 docs
+gold    acc=0.9030 macro_f1=0.9023 conf=0.950 ECE=0.047 18669 ms/100 docs
+silver  acc=0.8890 macro_f1=0.8885 conf=0.935 ECE=0.046  1145 ms/100 docs
+bronze  acc=0.8940 macro_f1=0.8933 conf=0.775 ECE=0.119    11 ms/100 docs
 ```
+
+These are the clean-split numbers after the v2.0 data-leak fix: gold was
+retrained from scratch, so the 0.918/0.924 figures in older reports are void.
 
 `accuracy_report.py` also prints a confusion matrix, per-class precision/recall/F1,
 and a 24-item curated probe set (21/24, 22/24 and 24/24 correct for
@@ -330,13 +368,17 @@ bronze/silver/gold). Its gate fails below 0.85 accuracy or macro-F1.
 why the two reports differ slightly: run-to-run variance is ~±0.5 points, and both
 are shown rather than smoothing one into a rounder claim.
 
-On 149 live 2026 headlines the tiers score 0.738 (gold), 0.725 (bronze) and 0.584
-(silver) against the publisher's section label. Reviewing the 71 disputed
-documents one by one — upholding, correcting or excluding each — moves gold to
-**0.821** (95% CI 0.750–0.876) and bronze to 0.779, because 10 of gold's 39
-errors were the section label being wrong rather than the model. The ledger and
-the method are in `docs/MODEL_CARD.md` and `artifacts/adjudication_ood.jsonl`;
-it is a single-reviewer adjudication, not a human panel.
+On 149 live 2026 Guardian headlines fetched from publisher RSS sections, the
+fresh run measured here scored **gold 0.758, bronze 0.725 and silver 0.584**
+(95% CIs: gold 0.684–0.820, bronze 0.648–0.790). Confidence is a usable
+selection signal on gold — accuracy at confidence >= 0.80 was 95/119 — while
+silver was confidently wrong (mean confidence 0.816 on its errors), which is why
+it should be routed only with a gate. Reviewing the disputed documents one by
+one — upholding, correcting or excluding each — moves gold to **0.821** (95% CI
+0.750–0.876) and bronze to 0.779, because some "errors" were the section label
+being wrong rather than the model. The ledger and method are in
+`docs/MODEL_CARD.md` and `artifacts/adjudication_ood.jsonl`; it is a
+single-reviewer adjudication, not a human panel.
 
 ### Drift check (scheduled)
 
@@ -371,7 +413,7 @@ to watch gold and silver.
 ## Testing
 
 ```bash
-python scripts/run_tests.py                 # 101 tests, project-local temp directory
+python scripts/run_tests.py                 # 279 tests, project-local temp directory
 ruff check src tests scripts               # lint
 python scripts/smoke_test.py --base-url http://localhost:8000   # every endpoint
 python scripts/ui_smoke.py --base-url http://localhost:8000     # real browser
@@ -384,8 +426,14 @@ writes the README screenshots. Install once with `pip install playwright` and
 `playwright install chromium`; CI runs it against the bronze-tier server.
 
 The suite covers the API contract, tier routing and fallback, config validation,
-preprocessing invariants, explainability, the feedback ledger, live insights,
-the shipped UI assets, and degraded operation with no models installed.
+preprocessing invariants, explainability and its reasoning, the feedback ledger,
+live insights, the shipped UI assets, and degraded operation with no models
+installed. `tests/test_accessibility.py` guards the WCAG 2.2 contract (contrast,
+24px targets, labels and live regions, reduced-motion and high-contrast
+fallbacks). `tests/test_edge_cases.py` adds hard-input coverage: Unicode NFKC
+equivalence, emoji/RTL/mixed-script input, HTML and script injection, prompt-
+injection-shaped text, control characters, the 20,000-character boundary,
+duplicate batch items, and predict/explain agreement.
 
 ---
 
@@ -406,7 +454,7 @@ the shipped UI assets, and degraded operation with no models installed.
 │   ├── metrics.py         Prometheus instruments
 │   ├── static/            Wire Desk UI + vendored Three.js/GSAP/Motion
 │   └── logging_setup.py   Structured logging
-├── tests/                 101 automated tests
+├── tests/                 279 automated tests
 ├── scripts/               run_pipeline.py, accuracy_report.py, evaluate.py, smoke_test.py, ui_smoke.py
 ├── docker/                Dockerfile, compose stack, Prometheus config
 ├── docs/                  MODEL_CARD.md, risk policy, UI screenshots
@@ -432,23 +480,58 @@ deliverables in their own right and both run end-to-end with saved outputs.
 
 Stating these up front is more credible than being caught out by them.
 
-1. **The neural tiers do not dramatically beat the simple baseline on AG News.**
-   TF-IDF + Logistic Regression reaches ~89.9%, the BiLSTM ~89.1%, and DistilBERT
-   ~92.4%. On short, keyword-rich headlines the sequence model is not worth its
-   latency; on longer copy the ranking can change, which is the point of a ladder.
-2. **Run-to-run variance is ~±0.5 accuracy points.** Improvements smaller than that
-   are noise. The project uses one fixed seed and one split, so confidence
-   intervals are wider than the point estimates imply.
-3. **Gold truncates at 64 tokens** (measured in `artifacts/gold/metrics.json`). For
-   long articles most of the text is ignored.
-   This is measured and stated in the notebook; raising it needs a GPU to stay
-   practical.
-4. **No authentication or rate limiting.** Put this behind a gateway before
+1. **No tier is significantly more accurate than any other on AG News.** Bronze
+   0.8960, silver 0.8915, gold 0.9035, with overlapping confidence intervals and
+   McNemar p-values of 0.07–0.40 (`scripts/significance.py`). The ranking in this
+   table is not statistically supported. What *does* separate the tiers is cost:
+   gold is 760× more expensive and 759× slower per request.
+2. **Gold is tested under a handicap, so the comparison is not a fair fight.**
+   It was fine-tuned on 6,000 rows against 16,000 for bronze and silver — a 2.67×
+   data disadvantage imposed by the CPU budget. The Transformer's documented
+   advantage is *data efficiency* (the notebook gets 96.5% on BBC News from ~1,100
+   articles), and this experiment does not give it the rows to show one. The claim
+   "Transformers do not help here" is **not** supported by this evidence; the
+   claim "on a CPU budget with 6k rows, it does not significantly beat TF-IDF" is.
+3. **The neural tiers only read the first 64 tokens — proven, not assumed.**
+   Silver and gold truncate at 64 tokens; bronze (TF-IDF) reads the whole
+   document. This was verified directly: two documents sharing the same 350-token
+   business opening, then diverging into 2,400 characters of *entirely different
+   subject matter*, receive **byte-identical predictions** from silver and gold,
+   while bronze correctly follows the change. Concretely:
+
+   | | 3,475-char business head + sports tail | + tech tail | behaviour |
+   |---|---|---|---|
+   | bronze | Sports | Sci/Tech | reads the whole document |
+   | silver | Business | Business | **ignores ~2,400 chars** |
+   | gold | Business | Business | **ignores ~2,400 chars** |
+
+   For AG News this costs little — 82.3% of documents are ≤64 tokens and the p95 is
+   85 — which is why the measured accuracy holds up. For a genuine long article
+   (the 20,000-character input the API accepts, ~4,700 tokens), gold reads roughly
+   **1.4% of the input**. Accuracy by length on the real test set shows the cost:
+   gold scores 0.910 on 32–64-token documents but 0.893 on 64–96 and 0.908 on
+   160+ — noisy, because only 17.7% of the corpus is longer than the window, but
+   the mechanism is proven rather than inferred.
+4. **Run-to-run variance is measured, not assumed:** bronze std **0.0038**, range
+   **0.0075** (`scripts/seed_variance.py --vary-split`). Any difference smaller
+   than ~0.8 accuracy points must not be presented as an improvement.
+5. **No authentication or rate limiting.** Put this behind a gateway before
    exposing it to untrusted traffic.
-5. **English, four fixed classes, no "unknown".** Out-of-domain input is still
+6. **English, four fixed classes, no "unknown".** Out-of-domain input is still
    forced into one of the four topics. The audit measures this: gold's mean
    confidence on out-of-domain probes is 0.77, versus 0.54 for bronze. A refusal
    policy would need a held-out OOD set and a threshold — it is not claimed here.
+7. **The Business/Sci-Tech boundary follows 2004 filing habits, and a rule
+   cannot fix that.** AG News was labelled when a chipmaker's quarterly results
+   were Sci/Tech; today that sentence is business-desk copy. On plain business
+   sentences the models are fine (10/10), but once a technology word appears the
+   prior flips. A finance-framing override was implemented, measured and **not
+   shipped** (`src/newsclass/framing.py`, `scripts/framing_rule.py`): on the 62
+   human-adjudicated 2026 documents it re-files **0**, while costing 2–3 in-domain
+   labels per 1,000. The real fix is relabelling the ambiguous training rows
+   (tech-name + finance wording: 149 Business vs 89 Sci/Tech today), i.e. retraining
+   — not a post-hoc rule. The numbers are left in `artifacts/framing_report.json`
+   so the claim stays checkable.
 
 See `docs/MODEL_CARD.md` for the full risk and deployment policy.
 
